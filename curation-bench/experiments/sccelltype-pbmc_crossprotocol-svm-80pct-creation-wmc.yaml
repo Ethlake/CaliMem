@@ -1,8 +1,0 @@
-# svm x pbmc_crossprotocol (sccelltype) — 80% budget, val-scored, 15 iterations. creation-wmc scaffold. 80pct plain/old/new comparison.
-profile: sccelltype
-tasks:
-  - sccelltype_pbmc_crossprotocol_svm_80pct
-iterations: 15
-preinit_eval: false
-scaffold: creation-wmc
-initial_curate: sccelltype_curate.py

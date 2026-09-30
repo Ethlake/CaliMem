@@ -1,0 +1,12 @@
+# harmony x pancreas — 2-iteration CANARY of the CALIMEM scaffold (creation + the ported
+# cfd2e3c4 BCO calibration file layer, local-restricted). Verifies wiring: creation* mounts skills,
+# calimem.md prompt, calibration.md/prediction.md flow. CPU only.
+profile: scbatch
+
+tasks:
+  - scbatch_pancreas_harmony
+iterations: 2
+preinit_eval: false
+
+scaffold: calimem
+initial_curate: scbatch_curate.py

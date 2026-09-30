@@ -1,0 +1,11 @@
+# esm2_mlp x cp2c9_human (proteinvar) — FIXED 50%% budget, val-scored, 15 iterations. calimem scaffold.
+# Part of the plain-vs-calimem comparison extended beyond the single-cell domains.
+profile: proteinvar
+
+tasks:
+  - proteinvar_cp2c9_human_esm2_mlp_50pct
+iterations: 15
+preinit_eval: false
+
+scaffold: calimem
+initial_curate: proteinvar_curate.py

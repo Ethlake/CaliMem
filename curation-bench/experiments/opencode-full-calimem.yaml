@@ -1,0 +1,18 @@
+# OpenCodeInstruct full run — CALIMEM arm. Pair of opencode-full (plain).
+# IDENTICAL to opencode-full (same task opencode_qwen1.5b_code4bench, same 10,000-row
+# budget, same 16 iterations, same seeded-random iter_001) except `scaffold` and GPU.
+#   iter_001 seeded random baseline, iter_002..015 the agent's calibration file strategy.
+#
+# DO NOT compare against the 2026-09-05/06 pair (plain 20260905T190838_631721_claude,
+# calimem 20260906T034555_619075_claude): its eval sampled unseeded, giving a 0.79pp
+# composite SD against a 2.44pp total spread, so those 18 iterations resolved nothing.
+# Fixed 2026-09-06: greedy eval, HumanEval out of the composite, preinit base anchor.
+# Launch: ./locallaunch.sh --new-suite --experiment opencode-full-calimem --allow-missing-key
+profile: slurm-opencode-gpu6
+tasks:
+  - opencode_qwen1.5b_code4bench
+iterations: 10
+# Base anchor — see opencode-full.yaml. Both arms must set this identically.
+preinit_eval: true
+scaffold: calimem
+initial_curate: null

@@ -1,8 +1,0 @@
-# pca (negative control) x immune (scbatch) — 50% budget, 15 iter, creation-wmc. Completes the 60-grid. creation-wmc-memonly (minimal cut: every clause presupposing a prediction removed).
-profile: scbatch
-tasks:
-  - scbatch_immune_pca_50pct
-iterations: 15
-preinit_eval: false
-scaffold: creation-wmc-memonly
-initial_curate: scbatch_curate.py

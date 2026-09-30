@@ -11,25 +11,17 @@ Two agents are compared on the same tasks:
 | Agent | Scaffold | Protocol file |
 |---|---|---|
 | Basic Agent | `plain` | `curation-bench/protocols/<domain>/<cli>/plain.md` |
-| Agent + CaliMem | `creation-wmc` | `curation-bench/protocols/<domain>/<cli>/creation-wmc.md` |
+| Agent + CaliMem | `calimem` | `curation-bench/protocols/<domain>/<cli>/calimem.md` |
 
-`<cli>` is `claude` (Claude Code) or `codex` (Codex CLI).
+`<cli>` is `claude` (Claude Code) or `codex` (Codex CLI). In the LESS and Tülu-3 setups
+the CaliMem scaffold is `calimem-less` and `calimem-tulu3`.
 
-With CaliMem, the agent keeps one memory file, `world_model_calibration.md`
-(`world_model.md` in `scpert`):
+With CaliMem, the agent keeps one memory file, `calibration.md`:
 
 - `FACTS`: settled facts about the data and the model. Append-only.
 - `HEAD`: rewritten every iteration (incumbent, diagnosis, lessons, candidates).
 - Before each run, the agent writes its basis and a point prediction of the metric in
   `results.tsv`. After the run, it records the signed error (actual − predicted).
-
-Ablations of CaliMem:
-
-| Scaffold | Memory file | Basis before the run | Prediction |
-|---|---|---|---|
-| `creation-wmc-memonly` | yes | no | no |
-| `creation-wmc-nopred` | yes | yes | no |
-| `creation-wmc-nomem` | no | no | yes |
 
 ## Tasks
 
@@ -99,7 +91,7 @@ Agent CLIs: Claude Code 2.1.190 (`apptainer/claude.def`) and Codex 0.155.1
 One biology run:
 
 ```bash
-./locallaunch.sh --new-suite --experiment ncvar-clinvar-splice-kmer-logistic-50pct-creation-wmc --model <model>
+./locallaunch.sh --new-suite --experiment ncvar-clinvar-splice-kmer-logistic-50pct-calimem --model <model>
 ./locallaunch.sh --new-suite --experiment ncvar-clinvar-splice-kmer-logistic-50pct-plain --model <model>
 ```
 
@@ -110,7 +102,7 @@ run the full biology grid.
 Language and vision setups run on Slurm:
 
 ```bash
-./slurmbatchlaunch.sh --new-suite --experiment tulu3-full-creation-wmc <slurm options>
+./slurmbatchlaunch.sh --new-suite --experiment tulu3-full-calimem <slurm options>
 ```
 
 The full list of experiments is in [`docs/guides/experiments.md`](docs/guides/experiments.md).

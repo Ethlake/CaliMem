@@ -30,7 +30,7 @@ task:
   # 20000 -> 10000 (2026-09-06, reverting the earlier raise). 20k bought the agents
   # room to fund the math/ifdata/flan levers at once, but it cost 4x the finetune and
   # the pair only reached 3-4 agent iterations before it had to be stopped — and the
-  # arms separate on ITERATION COUNT, not on budget (at 10k, 11 iterations each, wmc
+  # arms separate on ITERATION COUNT, not on budget (at 10k, 11 iterations each, calimem
   # led on every aggregation; at 20k, on 3-4, it did not). The zero-sum-lever argument
   # for 20k is also weaker than it looked: the levers cancel in the COMPOSITE, which
   # averages two anticorrelated blocs (IFEval/BBH up, GSM8K/TruthfulQA down,

@@ -24,7 +24,7 @@ because `gc_content` is computed from the shipped window. MAF, LD and distance-t
 external panels or annotations this package does not ship (see `prior_knowledge.md` §7).
 
 ## Why it improves the training data / prediction
-This is the one card in the set where a negative delta may be the *right* answer. On `clinvar_splice` a GC-only diagnostic reaches lift 1.31 — higher than any real model — so a substantial part of the score being removed was never biology. The metric cannot tell you whether what remains is more trustworthy; that is a judgement you make and state in the world model. What the measurement does establish is that the shortcut was there, which is a fact about the dataset worth carrying into every other lever's interpretation on that cohort.
+This is the one card in the set where a negative delta may be the *right* answer. On `clinvar_splice` a GC-only diagnostic reaches lift 1.31 — higher than any real model — so a substantial part of the score being removed was never biology. The metric cannot tell you whether what remains is more trustworthy; that is a judgement you make and state in the calibration file. What the measurement does establish is that the shortcut was there, which is a fact about the dataset worth carrying into every other lever's interpretation on that cohort.
 
 ## Use when
 - The mechanism above is plausible on *your* cohort and you have a data observation that

@@ -1,0 +1,14 @@
+# GEARS (native) x norman19 (combination task — GEARS's INTENDED dataset), TEST hidden, 11-iteration run.
+# calimem scaffold. Pinned to GPU4 (free after mc-plain finished). Uses current fixed code + anti-gaming prompt.
+# NOTE: norman19 test has no controls -> control_source="test" no-ops -> eval is train-anchored (fix inapplicable
+# here; norman data limitation, not a bug). Judge real vs common-mode by rank_rmse (norman GEARS genuinely
+# discriminates — rank ~0.16 on the plain run — so it's its home turf).
+profile: scpert-native-gpu4
+
+tasks:
+  - scpert_norman19_gears
+iterations: 11
+preinit_eval: false
+
+scaffold: calimem
+initial_curate: scpert_curate.py

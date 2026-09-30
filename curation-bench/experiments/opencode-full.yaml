@@ -14,7 +14,7 @@ profile: slurm-opencode-gpu6
 tasks:
   - opencode_qwen1.5b_code4bench
 iterations: 10
-# Base anchor. Without it the first plain/wmc pair ran 18 iterations before anyone
+# Base anchor. Without it the first plain/calimem pair ran 18 iterations before anyone
 # could tell that SFT was net negative against the untrained model. Costs one eval.
 preinit_eval: true
 

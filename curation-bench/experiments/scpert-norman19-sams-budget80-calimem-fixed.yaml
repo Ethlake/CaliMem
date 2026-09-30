@@ -1,0 +1,13 @@
+# SAMS-VAE (native) x norman19, 80% budget, calimem scaffold (post Calibration-refresh fix,
+# explore-bias patch removed), 11 iterations. Validates whether fixing the diagnosed Calibration
+# staleness bug helps creation extend its escaper-removal finding to combos, closing the gap to
+# plain (creation alone: 0.615 vs plain 0.696, which found combo-purification).
+profile: scpert-native-gpu2
+
+tasks:
+  - scpert_norman19_sams_budget80
+iterations: 11
+preinit_eval: false
+
+scaffold: calimem
+initial_curate: scpert_curate.py

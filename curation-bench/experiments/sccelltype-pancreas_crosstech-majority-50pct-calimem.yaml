@@ -1,0 +1,8 @@
+# majority (negative control) x pancreas_crosstech (sccelltype) — 50% budget, 15 iter, calimem. Completes the 60-grid.
+profile: sccelltype
+tasks:
+  - sccelltype_pancreas_crosstech_majority_50pct
+iterations: 15
+preinit_eval: false
+scaffold: calimem
+initial_curate: sccelltype_curate.py

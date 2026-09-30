@@ -1,0 +1,11 @@
+# mmd x lung (scbatch) — FIXED 50% budget, val-scored, 15 iterations. calimem scaffold.
+# Part of the 48-run full-grid plain-vs-calimem comparison (3ds x 4models x 2scaffold / domain).
+profile: scbatch
+
+tasks:
+  - scbatch_lung_mmd_50pct
+iterations: 15
+preinit_eval: false
+
+scaffold: calimem
+initial_curate: scbatch_curate.py

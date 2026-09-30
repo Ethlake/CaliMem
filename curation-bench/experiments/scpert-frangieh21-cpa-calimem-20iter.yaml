@@ -1,0 +1,11 @@
+# CPA (native) x frangieh21, calimem scaffold, 20-iteration run (1 baseline + 19 curation).
+# Testing whether more iterations improve calimem's search.
+profile: scpert-native-gpu5
+
+tasks:
+  - scpert_frangieh21_cpa
+iterations: 20
+preinit_eval: false
+
+scaffold: calimem
+initial_curate: scpert_curate.py

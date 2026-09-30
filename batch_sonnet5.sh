@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Re-run every 50pct plain/creation-wmc cell of ncvar + sccelltype + scbatch with
+# Re-run every 50pct plain/calimem cell of ncvar + sccelltype + scbatch with
 # claude-sonnet-5 (effort defaults to high in run_claude_agent_apptainer.sh:542).
 # Groups of GROUP_N, one group at a time -- the next group starts only after every
 # member of the current one has exited.
 #
 # Ordering: by domain (homogeneous groups, so a group is not held up by a much
-# slower member), then alphabetically -- which puts a cell's creation-wmc and plain
+# slower member), then alphabetically -- which puts a cell's calimem and plain
 # next to each other, so an interrupted batch leaves COMPLETE PAIRS behind.
 #
 # All three profiles are CUDA_VISIBLE_DEVICES="" -- these are CPU-only, no GPU
@@ -58,7 +58,7 @@ log(){ echo "[$(date +%H:%M:%S)] $*" | tee -a "$MASTER"; }
 mapfile -t EXPS < <(
   cd "$ROOT/curation-bench/experiments" || exit 1
   for d in $DOMAINS; do
-    ls | grep -E "^${d}-.*-50pct-(creation-wmc|plain)\.yaml$" | sort | sed 's/\.yaml$//'
+    ls | grep -E "^${d}-.*-50pct-(calimem|plain)\.yaml$" | sort | sed 's/\.yaml$//'
   done | { [ -n "$SKIP" ] && grep -vxF "$SKIP" || cat; }
 )
 

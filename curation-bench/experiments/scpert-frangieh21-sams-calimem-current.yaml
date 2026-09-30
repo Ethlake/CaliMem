@@ -1,0 +1,13 @@
+# SAMS (native) x frangieh21, FIXED budget, TEST hidden — 15-iteration run.
+# calimem scaffold = CURRENT calimem.md (md5 fe5e127c, the 0803-patched/
+# prior-free-stripped version that NO prior run ever used). First real results for
+# this exact version, on the 4 fill-in cells.
+profile: scpert-native-gpu5
+
+tasks:
+  - scpert_frangieh21_sams
+iterations: 15
+preinit_eval: false
+
+scaffold: calimem
+initial_curate: scpert_curate.py

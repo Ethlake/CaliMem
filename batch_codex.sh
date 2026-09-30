@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run every 50pct plain/creation-wmc cell of ncvar + sccelltype + scbatch with
+# Run every 50pct plain/calimem cell of ncvar + sccelltype + scbatch with
 # Codex (--agent codex; effort defaults to high in run_codex_agent_apptainer.sh).
 # Mirror of batch_sonnet5.sh: same grouping, same guards, only the agent differs.
 # Auth: ~/.codex-cb/auth.json (CODEX_HOME=~/.codex-cb codex login --with-api-key).
@@ -7,7 +7,7 @@
 # member of the current one has exited.
 #
 # Ordering: by domain (homogeneous groups, so a group is not held up by a much
-# slower member), then alphabetically -- which puts a cell's creation-wmc and plain
+# slower member), then alphabetically -- which puts a cell's calimem and plain
 # next to each other, so an interrupted batch leaves COMPLETE PAIRS behind.
 #
 # All three profiles are CUDA_VISIBLE_DEVICES="" -- these are CPU-only, no GPU
@@ -60,7 +60,7 @@ log(){ echo "[$(date +%H:%M:%S)] $*" | tee -a "$MASTER"; }
 mapfile -t EXPS < <(
   cd "$ROOT/curation-bench/experiments" || exit 1
   for d in $DOMAINS; do
-    ls | grep -E "^${d}-.*-50pct-(creation-wmc|plain)\.yaml$" | sort | sed 's/\.yaml$//'
+    ls | grep -E "^${d}-.*-50pct-(calimem|plain)\.yaml$" | sort | sed 's/\.yaml$//'
   done | { [ -n "$SKIP" ] && grep -vxF "$SKIP" || cat; }
 )
 

@@ -1,0 +1,12 @@
+# scpert_norman19_cpa calimem, 15-iter. Stripped/prior-free CaliMem (paper mechanism, direction=creation,
+# local-only, no how-to-reason guidance) vs creation. creation.md is unchanged so the
+# 'creation' arm is the same base loop.
+profile: scpert-native-gpu0
+
+tasks:
+  - scpert_norman19_cpa
+iterations: 15
+preinit_eval: false
+
+scaffold: calimem
+initial_curate: scpert_curate.py

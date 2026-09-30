@@ -1,8 +1,0 @@
-# pca (negative control) x pancreas (scbatch) — 50% budget, 15 iter, creation-wmc. Completes the 60-grid.
-profile: scbatch
-tasks:
-  - scbatch_pancreas_pca_50pct
-iterations: 15
-preinit_eval: false
-scaffold: creation-wmc
-initial_curate: scbatch_curate.py

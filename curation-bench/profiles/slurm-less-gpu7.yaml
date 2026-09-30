@@ -1,6 +1,6 @@
 # LESS text setup pinned to GPU 7 (`slurm-less-gpu7`).
 # Copy of slurm-less with CUDA_VISIBLE_DEVICES=7 and VLLM_GPU_MEM_UTIL=0.95
-# (GPUs 6/7 are dedicated to this plain-vs-wmc run, so vLLM may take most of
+# (GPUs 6/7 are dedicated to this plain-vs-calimem run, so vLLM may take most of
 # the card). One of the paired arms; the other is slurm-less-gpu6.
 # LESS-style instruction tuning: Llama-2-7B base LoRA-SFT'd on a curated subset
 # of the FULL LESS 4-source mixture (270,679 rows), evaluated on MMLU + BBH via
@@ -56,7 +56,7 @@ env:
   # under vLLM and its batch-scheduling nondeterminism was MEASURED at 1.11pp
   # run-to-run on identical weights (2026-09-05: two trainings proven equivalent
   # to one bf16 ULP still scored BBH 0.4231 vs 0.4120), which is ~0.55pp on the
-  # MMLU+BBH composite -- large enough to swallow a real plain-vs-wmc effect.
+  # MMLU+BBH composite -- large enough to swallow a real plain-vs-calimem effect.
   # Costs some eval throughput. Both LESS arms set it, so the pair stays clean.
   VLLM_BATCH_INVARIANT: "1"
   VLLM_CACHE_ROOT: ${CB_LLM_DATA}/cache/vllm

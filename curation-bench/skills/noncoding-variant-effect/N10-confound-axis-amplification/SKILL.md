@@ -53,7 +53,7 @@ how much of a GC-driven gain can be biology, and it is available before you spen
   it is why the package ships it).
 - You have already run §N01 or read its result, so the direction is a deliberate choice and not an
   accident.
-- You are willing to state in the world model that the gain is partly composition, with the lift
+- You are willing to state in the calibration file that the gain is partly composition, with the lift
   figure as the measure of how much.
 
 ## Do not use when / cautions

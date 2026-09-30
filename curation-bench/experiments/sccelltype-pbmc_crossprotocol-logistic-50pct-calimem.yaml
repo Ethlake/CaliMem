@@ -1,0 +1,11 @@
+# logistic x pbmc_crossprotocol (sccelltype) — FIXED 50% budget, val-scored, 15 iterations. calimem scaffold.
+# Part of the 48-run full-grid plain-vs-calimem comparison (3ds x 4models x 2scaffold / domain).
+profile: sccelltype
+
+tasks:
+  - sccelltype_pbmc_crossprotocol_logistic_50pct
+iterations: 15
+preinit_eval: false
+
+scaffold: calimem
+initial_curate: sccelltype_curate.py

@@ -1,0 +1,11 @@
+# dnabert_logistic x clinvar_splice (ncvar) — FIXED 50%% budget, val-scored, 15 iterations. calimem scaffold.
+# Part of the plain-vs-calimem comparison extended beyond the single-cell domains.
+profile: ncvar
+
+tasks:
+  - ncvar_clinvar_splice_dnabert_logistic_50pct
+iterations: 15
+preinit_eval: false
+
+scaffold: calimem
+initial_curate: ncvar_curate.py

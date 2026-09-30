@@ -1,6 +1,6 @@
 # LESS text setup pinned to GPU 1 (`slurm-less-gpu1`).
 # Copy of slurm-less with CUDA_VISIBLE_DEVICES=1 and VLLM_GPU_MEM_UTIL=0.95
-# (GPUs 0/1 are dedicated to this plain-vs-wmc run, so vLLM may take most of
+# (GPUs 0/1 are dedicated to this plain-vs-calimem run, so vLLM may take most of
 # the card). One of the paired arms; the other is slurm-less-gpu0.
 # LESS-style instruction tuning: Llama-2-7B base LoRA-SFT'd on a curated subset
 # of the FULL LESS 4-source mixture (270,679 rows), evaluated on MMLU + BBH via

@@ -24,7 +24,7 @@ Every other label-axis lever in this package spends budget by thresholding the s
 
 ## Use when
 - The budget forces a large cut and you have already checked that the score distribution has a distinct interior mode.
-- §P01's result is in the world model and you want to test its converse rather than re-test it.
+- §P01's result is in the calibration file and you want to test its converse rather than re-test it.
 - You are on a capacity-limited model (see the capacity gate at the top of `_index/SKILL.md`) and need a cut that does not concentrate the retained rows.
 
 ## Do not use when / cautions

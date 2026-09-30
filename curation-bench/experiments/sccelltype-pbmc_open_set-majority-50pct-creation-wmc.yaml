@@ -1,8 +1,0 @@
-# majority (negative control) x pbmc_open_set (sccelltype) — 50% budget, 15 iter, creation-wmc. Completes the 60-grid.
-profile: sccelltype
-tasks:
-  - sccelltype_pbmc_open_set_majority_50pct
-iterations: 15
-preinit_eval: false
-scaffold: creation-wmc
-initial_curate: sccelltype_curate.py

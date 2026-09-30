@@ -264,7 +264,7 @@ if [[ "$DRY_RUN" != "1" ]]; then
     elif [[ -n "$INITIAL_CURATE" ]]; then
         echo "warning: --initial-curate ignored; /workspace/curate.py already exists (resume)" >&2
     fi
-    if [[ "$SCAFFOLD" == "skill" || "$SCAFFOLD" == creation* ]]; then
+    if [[ "$SCAFFOLD" == "skill" || "$SCAFFOLD" == creation* || "$SCAFFOLD" == calimem* ]]; then
         mkdir -p "$AGENT_WS/skills"
     fi
 
@@ -337,7 +337,7 @@ add_ro_bind "$CODE_ROOT/src" /code/benchmark
 add_ro_bind "$CODE_ROOT/vendor/curation-train" /code/train
 add_ro_bind "$CODE_ROOT/vendor/VLMEvalKit" /code/eval
 add_ro_bind "$CODE_ROOT/scripts" /code/scripts
-if [[ "$SCAFFOLD" == "skill" || "$SCAFFOLD" == creation* ]]; then
+if [[ "$SCAFFOLD" == "skill" || "$SCAFFOLD" == creation* || "$SCAFFOLD" == calimem* ]]; then
     add_ro_bind "$CODE_ROOT/skills" /workspace/skills
 fi
 
@@ -601,7 +601,7 @@ STALL_LIMIT=${RESUME_STALL_LIMIT:-2}
 # talked itself into stopping stays stopped (seen 2026-09-13 with claude-haiku-4-5: ~190
 # consecutive no-op continuation turns until MAX_ATTEMPTS ended the runs at 13/15 and 14/15).
 # A fresh session re-reads PROTOCOL.md and the on-disk suite state (plan,
-# status.json, results.tsv, world model) and picks up where the suite stands. Stalled turns
+# status.json, results.tsv, calibration file) and picks up where the suite stands. Stalled turns
 # after the fresh one continue that new session; another run of stalls triggers another.
 FRESH_AFTER_STALLS=${RESUME_FRESH_AFTER_STALLS:-3}
 DRAIN_DEADLINE_S=${RESUME_DRAIN_DEADLINE_S:-3600}

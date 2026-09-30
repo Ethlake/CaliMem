@@ -1,6 +1,6 @@
 # Active FULL profile for the Tülu-3 SFT task, GPU 2 (`slurm-tulu3-gpu2`).
 # Identical to slurm-tulu3 except CUDA_VISIBLE_DEVICES, so the plain and
-# creation-wmc arms can run at the same time on different cards. (vLLM eval
+# calimem arms can run at the same time on different cards. (vLLM eval
 # config kept in sync with slurm-tulu3 — 2026-09-04.)
 # Tülu-3 instruction tuning: OLMo-2-1B base LoRA-SFT'd on a curated 10K subset of
 # the FULL Tülu-3 SFT mixture (~939K rows, {messages,id,source}), evaluated on

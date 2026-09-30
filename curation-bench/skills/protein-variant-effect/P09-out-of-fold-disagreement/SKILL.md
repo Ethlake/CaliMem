@@ -29,7 +29,7 @@ Under a fixed budget every kept row displaces another, and the shipped levers al
 - **Position-disjoint folds are not optional.** Random-row folds silently convert the score into a measurement of interpolation; the number will look fine and will not transfer.
 - An in-sample residual ranks rows by how well the model already fits them, which is circular. Compute it out-of-fold or do not compute it.
 - Do not read "high residual" as "mismeasured". That is a claim this data cannot support, and it is §P06's question with §P06's negative result attached.
-- The residual is label-derived. Using it to choose training rows is legitimate; say in the world model that you did.
+- The residual is label-derived. Using it to choose training rows is legitimate; say in the calibration file that you did.
 - On `seq_cnn` the reseeding band is ±0.087 on `blat_ecolx` — larger than almost any curation effect. A ranking is not worth computing on a model that noisy.
 - One global threshold hands most of the cuts to whichever score region has the widest residuals. Rank within a stratum.
 

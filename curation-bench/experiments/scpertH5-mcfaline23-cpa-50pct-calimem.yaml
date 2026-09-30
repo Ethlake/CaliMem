@@ -1,0 +1,16 @@
+# CPA x mcfaline23 (scpert) - FIXED 50%% budget (369450 of the canonical TRAIN cells),
+# test-hidden, 15 iterations. calimem scaffold. Part of the plain-vs-calimem
+# grid at the same budget and iteration count as the other four domains.
+#
+# `profile` pins the GPU. It is REWRITTEN AT LAUNCH to whichever card is actually
+# free -- this box is shared and which card is idle changes. Check `nvidia-smi`
+# and set scpert-native-gpu<N> immediately before launching.
+profile: scpert-native-gpu5
+
+tasks:
+  - scpert_mcfaline23_cpa_50pct
+iterations: 15
+preinit_eval: false
+
+scaffold: calimem
+initial_curate: scpert_curate.py

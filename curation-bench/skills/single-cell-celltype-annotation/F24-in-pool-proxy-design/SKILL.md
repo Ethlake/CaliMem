@@ -37,7 +37,7 @@ Evaluation iterations are the scarcest resource in the run, and most candidate r
 4. Screen candidates; forward only those whose proxy difference is large relative to that factor. Log what was screened out, so a later iteration knows the space was searched rather than ignored.
 
 ## Validation checks
-- The calibration pair and the resulting compression factor are recorded in the world model, not just used once and forgotten.
+- The calibration pair and the resulting compression factor are recorded in the calibration file, not just used once and forgotten.
 - The proxy's own variability is measured — rerun one setting under a different fold seed and report the spread — before any proxy difference is believed.
 - Per-class proxy scores are inspected for classes near the floor, whose proxy values should be marked unusable rather than used.
 

@@ -41,7 +41,7 @@ from pathlib import Path
 # overall_score 0.803602246545 reproduced to 12 decimals across three runs on two days
 # under very different load. But the count IS an input to the score (randomized-SVD PCA
 # and k-means reduce in thread-dependent float order; 8 vs 32 moves overall_score by
-# +0.0023, the size of a real plain-vs-wmc effect), so it must never change mid-cell:
+# +0.0023, the size of a real plain-vs-calimem effect), so it must never change mid-cell:
 # both arms of a cell have to run under one setting. setdefault, so an explicit env
 # from the caller still wins.
 for _v in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS",

@@ -1,5 +1,5 @@
 # Tülu-3 SFT profile pinned to GPU 4 (`slurm-tulu3-gpu4`).
-# Copy of slurm-tulu3 with CUDA_VISIBLE_DEVICES=4. One arm of the plain-vs-wmc
+# Copy of slurm-tulu3 with CUDA_VISIBLE_DEVICES=4. One arm of the plain-vs-calimem
 # pair on dedicated cards 0/1.
 # Tülu-3 instruction tuning: OLMo-2-1B base LoRA-SFT'd on a curated 10K subset of
 # the FULL Tülu-3 SFT mixture (~939K rows, {messages,id,source}), evaluated on

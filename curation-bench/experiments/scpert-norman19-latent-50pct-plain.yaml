@@ -1,5 +1,5 @@
 # LatentAdditive x norman19 (scpert) - FIXED 50%% budget (31309 of the canonical TRAIN cells),
-# test-hidden, 15 iterations. plain scaffold. Part of the plain-vs-creation-wmc
+# test-hidden, 15 iterations. plain scaffold. Part of the plain-vs-calimem
 # grid at the same budget and iteration count as the other four domains.
 #
 # `profile` pins the GPU. It is REWRITTEN AT LAUNCH to whichever card is actually
