@@ -1,0 +1,16 @@
+# Single-cell perturbation end-to-end smoke. One iteration: the agent curates
+# the Norman19 TRAIN cells, the harness fits the frozen LinearAdditiveModel
+# (CPU) on them, and scores the held-out TEST split (6 perturbation metrics,
+# headline cosine_logfc). Validates the scpert curate -> submit -> finetune ->
+# eval loop. No pre-init baseline (LinearAdditive is not a pretrained model;
+# iter1 is the uncurated reference).
+
+profile: scpert-smoke
+
+tasks:
+  - scpert_norman19_smoke
+iterations: 1
+preinit_eval: false
+
+scaffold: plain
+initial_curate: scpert_curate.py

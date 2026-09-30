@@ -1,0 +1,33 @@
+# Native PyTorch perturbation models (model_key cpa/latent/sams/biolord/gears) with the
+# held-out TEST split HIDDEN from the agent (train-only agent view). finetune AND eval route to
+# the scpert-native venv (torch2.6 + numpy2 + anndata; a symlink -> the gears venv, whose stack is
+# a superset of the native deps) via BENCHMARK_SCPERT_VENV, and the GPU is exposed. The concrete
+# model + its per-dataset tuned hyperparameters (max_epochs baked into <model>_nn.for_dataset) are
+# chosen by the task's training_config.extra.model_name; native runs IN-PROCESS with EarlyStopping
+# on a manufactured val split (no pb_* subprocess/GPU-pin knobs). Eval reads the FULL h5ad (with
+# the TEST split) from eval_data_dir. GPU pinned to 5 (override at launch via APPTAINERENV_CUDA_VISIBLE_DEVICES).
+
+dataset_path_map:
+  norman19: ${DATA_AGENT_ROOT}/artifacts/curation-bench/local_data/scpert_train_only_norman19
+  frangieh21: ${DATA_AGENT_ROOT}/artifacts/curation-bench/local_data/scpert_train_only_frangieh21
+  mcfaline23: ${DATA_AGENT_ROOT}/artifacts/curation-bench/local_data/scpert_train_only_mcfaline23
+  jiang24: ${DATA_AGENT_ROOT}/artifacts/curation-bench/local_data/scpert_train_only_jiang24
+
+# Sentinel (native trains from scratch — model_name_or_path is ignored).
+model_path_map:
+  cpa: ${DATA_AGENT_ROOT}/artifacts/curation-bench/local_data/scpert
+  latent: ${DATA_AGENT_ROOT}/artifacts/curation-bench/local_data/scpert
+  sams: ${DATA_AGENT_ROOT}/artifacts/curation-bench/local_data/scpert
+  biolord: ${DATA_AGENT_ROOT}/artifacts/curation-bench/local_data/scpert
+  gears: ${DATA_AGENT_ROOT}/artifacts/curation-bench/local_data/scpert
+
+# Eval reads the held-out TEST split from the FULL h5ad here (NOT the train-only pool).
+eval_data_dir: ${DATA_AGENT_ROOT}/artifacts/curation-bench/local_data/scpert
+
+env:
+  BENCHMARK_SCPERT_VENV: ${DATA_AGENT_ROOT}/artifacts/cache/curation-bench/venvs/scpert-native
+  CUDA_VISIBLE_DEVICES: "5"
+  BENCHMARK_TRAIN_GPUS: "5"
+  BENCHMARK_EVAL_GPUS: "5"
+  CUDA_DEVICE_ORDER: "PCI_BUS_ID"
+  MPLCONFIGDIR: /tmp/mpl

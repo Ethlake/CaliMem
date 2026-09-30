@@ -1,0 +1,17 @@
+# 25-iteration variant of llava665k-mmmudev-tiny20-sim: identical task/profile/scaffold/seed
+# and 3-seed consensus, but 25 curate->finetune->eval iterations instead of 8, to
+# give the similarity-retrieval agent a longer exploration horizon on the tiny
+# 20-question MMMU-dev eval. At ~14 min/iteration (3 finetune + 3 eval seeds) a
+# full 25-iter run takes ~6h, so launch with a generous --time (e.g. 10:00:00),
+# NOT the 1:59:59 smoke cap. eval0 is seeded (preinit_eval); iter_001 diffs vs iter_000.
+
+profile: slurm-mmmu-dev20
+
+tasks:
+  - llava665k_llava_mmmudev_tiny
+iterations: 25
+preinit_eval: true
+finetune_seeds: 3
+
+scaffold: plain-mmmu-dev-sim
+initial_curate: embedding-mmmu-v0

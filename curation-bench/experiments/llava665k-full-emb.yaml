@@ -1,0 +1,17 @@
+# Full-scale llava665k-full run with the embedding-retrieval loop (plain-emb-v0 +
+# embedding-v0 seed). The agent selects training data by similarity to the eval
+# sets in the model's own fused representation: precomputed fused embeddings (the
+# full pool + all 8 eval sets) are bound read-only at /data/embeddings, with an
+# editable /workspace/nearest_train.py and an iter1 curate.py baseline that does
+# eval-coverage retrieval instead of random. The embeddings are row-aligned to
+# the enriched arrow slurm-full already uses.
+
+profile: slurm-full
+
+tasks:
+  - llava665k_llava_8bench_10k_judge
+iterations: 10
+preinit_eval: true
+
+scaffold: plain-emb-v0
+initial_curate: embedding-v0

@@ -1,0 +1,13 @@
+# GEARS (native) x frangieh21 under the FIXED budget, TEST hidden — 11-iteration run:
+# iter1 = random baseline, iters 2-11 = 10 agent curation updates. plain scaffold.
+# Pinned to GPU6, STACKED alongside zhengyu's job (per explicit request): frangieh is small
+# (30,296 cells) so it fits in GPU6's free memory. NOTE: GPU6 is compute-busy so both slow a bit.
+profile: scpert-native-gpu0
+
+tasks:
+  - scpert_frangieh21_gears
+iterations: 11
+preinit_eval: false
+
+scaffold: plain
+initial_curate: scpert_curate.py

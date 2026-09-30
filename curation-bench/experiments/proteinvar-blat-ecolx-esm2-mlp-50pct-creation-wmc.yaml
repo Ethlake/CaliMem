@@ -1,0 +1,11 @@
+# esm2_mlp x blat_ecolx (proteinvar) — FIXED 50%% budget, val-scored, 15 iterations. creation-wmc scaffold.
+# Part of the plain-vs-creation-wmc comparison extended beyond the single-cell domains.
+profile: proteinvar
+
+tasks:
+  - proteinvar_blat_ecolx_esm2_mlp_50pct
+iterations: 15
+preinit_eval: false
+
+scaffold: creation-wmc
+initial_curate: proteinvar_curate.py

@@ -1,0 +1,18 @@
+# Full 8-benchmark paper-fidelity judge run (the final reportable metric).
+#
+# Validates that the pre-init LLaVA-1.5-7B baseline runs as eval(0) on all eight
+# benchmarks with the local Qwen3.5-27B judge — adding the three judge-only
+# benchmarks (MMVet, LLaVABench, MathVista_MINI) on top of the five judge-free benchmarks. Eval
+# runs via scripts/slurm/run_judge_eval_srun.sh, which serves the judge in
+# container on the eval node. The 8-benchmark aggregate is comparable to the
+# paper's pre-init baseline (28.95).
+
+profile: slurm-full
+
+tasks:
+  - llava665k_llava_8bench_10k_judge
+iterations: 10
+preinit_eval: true
+
+scaffold: plain
+initial_curate: null

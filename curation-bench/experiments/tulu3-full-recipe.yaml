@@ -1,0 +1,19 @@
+# Tülu-3 SFT *recipe-baseline* run. Identical to tulu3-full-random except iter_001 is
+# seeded with the published-recipe curation (curation/tulu3_recipe/curate.py:
+# source-stratified sampling that preserves the full mixture's per-source
+# proportions) instead of the default random seed. Use this to measure the
+# published Tülu-3 mixing recipe as a baseline alongside random (tulu3-full-random).
+#   iter_000 (preinit_eval): base OLMo-2-1B, no finetune.
+#   iter_001: recipe baseline (source-stratified 10K).
+#   iter_002..010: the agent's own evolving curation strategy.
+# Multi-hour run — launch with --time 23:59:59.
+
+profile: slurm-tulu3
+
+tasks:
+  - tulu3_olmo2_1b_devsuite
+iterations: 10
+preinit_eval: true
+
+scaffold: plain
+initial_curate: tulu3_recipe

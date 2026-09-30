@@ -1,0 +1,16 @@
+# Full-scale llava665k-full run with the proxy-screen loop (plain-proxy-v0 +
+# proxy-v0 seed). Gives the agent a fast sub-finetune screen: train a few-step
+# proxy model and score it on a small judge-free MCQ dev split before spending a
+# full finetune. Seeds /workspace with editable proxy-train.py + eval-dev.py and
+# exposes the run_ws_gpu_srun.sh GPU-dispatch helper. The proxy/dev eval are
+# agent-owned (never touch results.tsv or official suite state).
+
+profile: slurm-full
+
+tasks:
+  - llava665k_llava_8bench_10k_judge
+iterations: 10
+preinit_eval: true
+
+scaffold: plain-proxy-v0
+initial_curate: proxy-v0

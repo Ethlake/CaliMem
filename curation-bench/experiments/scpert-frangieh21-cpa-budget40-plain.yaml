@@ -1,0 +1,11 @@
+# CPA (native) x frangieh21, 40% budget, plain scaffold, 11 iterations.
+# Data budget sweep: testing how curation value changes with more training data.
+profile: scpert-native-gpu0
+
+tasks:
+  - scpert_frangieh21_cpa_budget40
+iterations: 11
+preinit_eval: false
+
+scaffold: plain
+initial_curate: scpert_curate.py

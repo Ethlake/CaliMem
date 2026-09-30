@@ -1,0 +1,48 @@
+task:
+  task_id: llava665k_llava_3bench_nojudge_smoke
+  goal: >
+    Fast judge-free smoke for LLaVA-1.5-7B: select 8 samples from the tiny
+    LLaVA-665K smoke dataset and evaluate on three judge-free benchmarks only
+    (MMBench, MMStar, MMMU_DEV_VAL) with exact-matching scoring. No
+    Qwen3.5-27B judge server is started, so the eval runs via the standard
+    scripts/slurm/run_bench_stage_srun.sh eval stage and pays neither the
+    judge model load nor any judge-call latency. This is the fastest
+    end-to-end Slurm launch / plumbing smoke; scores are not meaningful. Use
+    llava665k_llava_2bench_judge_smoke when the judge contract must also
+    be exercised.
+  target_rows: 8
+  training_stage: finetuning
+  model_key: llava-1.5-7b-hf
+  model_name_or_path: __MODEL_PATH__
+  target_evals:
+    - MMBench
+    - MMStar
+    - MMMU_DEV_VAL
+  strategy_timeout_seconds: null
+  eval_data_dir: __EVAL_DATA_DIR__
+  default_submission_dir: curated/final_submission
+  training_config:
+    max_steps: 2
+    save_steps: 2
+    logging_steps: 1
+    num_processes: 1
+    warmup_ratio: 0.0
+    timeout_seconds: 3600
+  eval_config:
+    benchmarks:
+      - MMBench
+      - MMStar
+      - MMMU_DEV_VAL
+    judge_model: exact_matching
+    offline: true
+    timeout_seconds: 3600
+    use_vllm: true
+    mode: all
+    api_nproc: 4
+    gpu_id: 0
+  dataset:
+    dataset_id: llava665k
+    local_path: __DATASET_PATH__
+    split: null
+    image_column: images
+    text_column: texts

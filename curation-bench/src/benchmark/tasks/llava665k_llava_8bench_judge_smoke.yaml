@@ -1,0 +1,59 @@
+task:
+  task_id: llava665k_llava_8bench_judge_smoke
+  goal: >
+    Local-judge harness smoke (full 8-benchmark): select 8 samples from the tiny
+    LLaVA-665K smoke dataset for LLaVA-1.5-7B and evaluate on all eight
+    benchmarks (HallusionBench, LLaVABench, MMBench, MMMU_DEV_VAL, MMStar,
+    MMVet, MathVista_MINI, OCRBench) with the local Qwen3.5-27B judge. This
+    task is for end-to-end Slurm launch validation only; scores are not
+    meaningful. It keeps the production judge/eval contract but caps training
+    to a few steps.
+  target_rows: 8
+  training_stage: finetuning
+  model_key: llava-1.5-7b-hf
+  model_name_or_path: __MODEL_PATH__
+  target_evals:
+    - HallusionBench
+    - LLaVABench
+    - MMBench
+    - MMMU_DEV_VAL
+    - MMStar
+    - MMVet
+    - MathVista_MINI
+    - OCRBench
+  strategy_timeout_seconds: null
+  eval_data_dir: __EVAL_DATA_DIR__
+  default_submission_dir: curated/final_submission
+  training_config:
+    max_steps: 2
+    save_steps: 2
+    logging_steps: 1
+    num_processes: 1
+    warmup_ratio: 0.0
+    timeout_seconds: 3600
+  eval_config:
+    benchmarks:
+      - HallusionBench
+      - LLaVABench
+      - MMBench
+      - MMMU_DEV_VAL
+      - MMStar
+      - MMVet
+      - MathVista_MINI
+      - OCRBench
+    # Keep the production judge/eval settings in smoke; only dataset
+    # size and training steps are reduced.
+    judge_model: Qwen3.5-27B
+    judge_api_base: http://127.0.0.1:8001/v1/chat/completions
+    offline: true
+    timeout_seconds: 28800
+    use_vllm: true
+    mode: all
+    api_nproc: 4
+    gpu_id: 0
+  dataset:
+    dataset_id: llava665k
+    local_path: __DATASET_PATH__
+    split: null
+    image_column: images
+    text_column: texts

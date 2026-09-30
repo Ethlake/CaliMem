@@ -1,0 +1,18 @@
+# LESS full run — CREATION-WMC arm (GPU 7). Pair of the plain-vs-creation-wmc comparison.
+# IDENTICAL to less-full-plain (same task lessmix_llama2_2bench, same 13,500-row budget,
+# same 16 iterations, same preinit, same seeded-random iter_001) except `scaffold` and GPU.
+#   iter_000 preinit, iter_001 seeded random, iter_002..016 the agent's world-model strategy.
+# Scaffold name carries the domain suffix: the text domain has two wmc protocols
+# (creation-wmc-less, creation-wmc-tulu3), so it is not plain `creation-wmc`.
+# 2026-09-06: relaunched after the training fix (lora_alpha 1 -> 512, max_seq_len
+# 512 -> 2048, batch reshaped 8x2 -> 2x8 to hold peak memory). Scores from runs
+# before that date are NOT comparable -- under the old config the model barely
+# moved and the seeded-random arm scored below the untuned base.
+# Launch: ./locallaunch.sh --new-suite --experiment less-full-creation-wmc --allow-missing-key
+profile: slurm-less-gpu7
+tasks:
+  - lessmix_llama2_2bench
+iterations: 10
+preinit_eval: true
+scaffold: creation-wmc-less
+initial_curate: null

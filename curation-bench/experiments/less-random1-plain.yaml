@@ -1,0 +1,14 @@
+# LESS quick check (2026-09-05): base eval + ONE random-baseline SFT, nothing else.
+#   iter_000 (preinit_eval): base Llama-2-7B, no finetune, on MMLU + BBH.
+#   iter_001: the seeded random-selection baseline (curate.py unchanged), 13,500 rows.
+# Purpose: does a random 5% SFT beat the untrained base on this setup, and how long
+# does one full cycle take. No agent curation strategy is exercised beyond iter_001.
+# Eval: MMLU (HF, full 57 subjects, 5-shot) + BBH (vLLM). No IFEval here, so the
+# IFEval scoring correction is irrelevant to this run.
+profile: slurm-less-gpu0
+tasks:
+  - lessmix_llama2_2bench
+iterations: 1
+preinit_eval: true
+scaffold: plain
+initial_curate: null

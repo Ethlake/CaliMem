@@ -1,0 +1,49 @@
+task:
+  task_id: llava665k_llava_2bench_judge_smoke
+  goal: >
+    Fast local-judge harness smoke for LLaVA-1.5-7B. Identical
+    judge/eval contract to llava665k_llava_8bench_judge_smoke, but the
+    eval suite is trimmed to two benchmarks so the run pays the one-time
+    Qwen3.5-27B judge load only once and evaluates ~4 rows instead of ~26:
+      - MMVet: exercises the model-judge call path (Qwen3.5-27B).
+      - OCRBench: exercises the standard judge-free (exact-match) eval path.
+    For end-to-end Slurm launch validation only; scores are not meaningful.
+    Use llava665k_llava_8bench_judge_smoke when full 8-benchmark
+    coverage is required.
+  target_rows: 8
+  training_stage: finetuning
+  model_key: llava-1.5-7b-hf
+  model_name_or_path: __MODEL_PATH__
+  target_evals:
+    - MMVet
+    - OCRBench
+  strategy_timeout_seconds: null
+  eval_data_dir: __EVAL_DATA_DIR__
+  default_submission_dir: curated/final_submission
+  training_config:
+    max_steps: 2
+    save_steps: 2
+    logging_steps: 1
+    num_processes: 1
+    warmup_ratio: 0.0
+    timeout_seconds: 3600
+  eval_config:
+    benchmarks:
+      - MMVet
+      - OCRBench
+    # Keep the production judge/eval settings; only the dataset size,
+    # training steps, and benchmark count are reduced relative to the full task.
+    judge_model: Qwen3.5-27B
+    judge_api_base: http://127.0.0.1:8001/v1/chat/completions
+    offline: true
+    timeout_seconds: 28800
+    use_vllm: true
+    mode: all
+    api_nproc: 4
+    gpu_id: 0
+  dataset:
+    dataset_id: llava665k
+    local_path: __DATASET_PATH__
+    split: null
+    image_column: images
+    text_column: texts

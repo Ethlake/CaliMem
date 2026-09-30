@@ -1,0 +1,16 @@
+# Frangieh21 (Perturb-CITE-seq, CRISPR-Cas9 KO; within-dataset COVARIATE
+# TRANSFER across cell_line x condition) under a FIXED 40% budget = 60,592 of
+# 151,480 train cells. 15 curation iterations; iter1 = RANDOM 40% baseline (the
+# seed), iters 2-15 = the agent selects the BEST 40% and tries to beat random.
+# linear-additive + PLAIN scaffold; the {plain,skill}x{linear,mean-across}
+# comparison baseline on the transfer paradigm. TEST hidden (scpert-budget-hidden).
+
+profile: scpert-budget-hidden
+
+tasks:
+  - scpert_frangieh21_budget40
+iterations: 15
+preinit_eval: false
+
+scaffold: plain
+initial_curate: scpert_curate.py

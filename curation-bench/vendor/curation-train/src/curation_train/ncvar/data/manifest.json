@@ -1,0 +1,67 @@
+{
+  "source": {
+    "IGVFFI4378PZYI.bed.gz": {
+      "sha256": "b6a1e3c96672113acfcf3cc7a560d06bb0bf3b715bbeebae9954c03b30fb989f",
+      "bytes": 5370959
+    },
+    "variant_effects_disease.bed": {
+      "sha256": "ea3ce8dcc0274e0f4f0412eecf47f4a9faec77ef6702f1ec85a7e7adc8371246",
+      "bytes": 20419381
+    },
+    "variant_effects_expression.bed": {
+      "sha256": "c881ae2e7bc32e62f411893fc0e1de1524fd7e1accd20df9cc2c6bb0e9b8efca",
+      "bytes": 5875213
+    }
+  },
+  "datasets": {
+    "clinvar_splice": {
+      "file": "clinvar_splice.parquet",
+      "sha256": "1f1f82ceba0d28698f5d36bf6a567107f9e6bd1b65489ad1e5ef0606deb5c018",
+      "n_variants": 15000,
+      "splits": {
+        "train": 11163,
+        "val": 2054,
+        "test": 1783
+      },
+      "positive_rate": 0.204133,
+      "n_chromosomes": 24,
+      "evidence_type": "clinical annotation"
+    },
+    "eqtl_grasp": {
+      "file": "eqtl_grasp.parquet",
+      "sha256": "4702a10a47367e509c8b7cb6bebb252fb61aa7accdd52b718090aabd1f78414f",
+      "n_variants": 15000,
+      "splits": {
+        "train": 11431,
+        "val": 1784,
+        "test": 1785
+      },
+      "positive_rate": 0.0754,
+      "n_chromosomes": 2,
+      "evidence_type": "population genetics"
+    },
+    "mpra_hepg2": {
+      "file": "mpra_hepg2.parquet",
+      "sha256": "1e40feaa7e1c02942e42d9a0340feab533bd9a533fbafc082d5eb6a059cf40c9",
+      "n_variants": 15002,
+      "splits": {
+        "train": 10978,
+        "val": 2147,
+        "test": 1877
+      },
+      "positive_rate": 0.068924,
+      "n_chromosomes": 24,
+      "evidence_type": "experimental reporter assay"
+    }
+  },
+  "genome": {
+    "assembly": "GRCh38/hg38",
+    "source": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.fa.gz",
+    "coordinate_convention": "0-based; the reference base of a variant is genome[chromosome][start]",
+    "_verified": "Checked on 2,000 sampled variants from EVERY dataset: the reference base at genome[chrom][start] equals the stated ref allele in 100.0% of cases, and the 1-based reading matches only 22.7-30.9%. The convention is therefore established by measurement, not by assumption."
+  },
+  "window": {
+    "flank_bp": 250,
+    "total_bp": 501
+  }
+}

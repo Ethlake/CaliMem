@@ -1,0 +1,175 @@
+{
+  "schema_version": "1.0.0",
+  "metrics_version": "1.0.0",
+  "headline_metric": "spearman",
+  "default_model": "esm2_ridge",
+  "_headline_note": [
+    "Spearman is the headline because it is what ProteinGym ranks on. DMS scores live on",
+    "arbitrary per-assay scales with non-linear compression at the extremes, so a rank",
+    "statistic is the only thing comparable across assays. RMSE and Pearson are reported as",
+    "diagnostics and are deliberately NOT the headline: an assay whose scores are",
+    "log-compressed can show excellent rank agreement and mediocre RMSE, and the RMSE is then",
+    "telling you about the assay's scale rather than the model's quality."
+  ],
+  "_default_model_note": [
+    "esm2_ridge is the default on FIELD ADOPTION -- it is ProteinGym's core supervised baseline,",
+    "so a number produced here is interpretable against a published one -- and because it is",
+    "one of the two models whose seed band is exactly 0.0000, meaning every bit of measured",
+    "variance comes from the data rather than from the optimiser.",
+    "It is NOT the tightest instrument. aa_property_ridge has a random_90 band 3-5x smaller",
+    "(0.0038-0.0123 against 0.0115-0.0483), so it can resolve smaller differences. The two",
+    "properties are different and both are published in null_curation_band below: pick",
+    "esm2_ridge to be comparable with the field, aa_property_ridge to resolve a small effect,",
+    "and read both bands before calling any gain real."
+  ],
+  "guards": {
+    "constant_prediction": {
+      "definition": "prediction standard deviation <= 1e-12 across the evaluation cohort",
+      "effect": "every rank statistic is undefined; all scored metrics report null and score_valid is false",
+      "why": "Spearman of a constant vector is NaN. Without this guard the `mean` control would be indistinguishable from a crashed scorer, and a trained head that collapsed to the training mean would read as 'a low score' rather than 'no model at all'."
+    },
+    "predictions_all_finite": {
+      "definition": "no NaN or inf among predictions",
+      "effect": "score_valid false",
+      "why": "a diverged neural fit produces NaN; scoring it would silently propagate."
+    },
+    "eval_positions_seen_in_train": {
+      "definition": "size of the intersection between training and evaluation residue positions",
+      "expected": 0,
+      "why": "the frozen split is position-disjoint. If this is ever non-zero the task has silently become interpolation, and every published number becomes non-comparable."
+    },
+    "binary_metrics_defined": {
+      "definition": "the evaluation cohort contains both classes of DMS_score_bin",
+      "effect": "auc and mcc report null with an explicit reason rather than a misleading zero"
+    }
+  },
+  "_null_curation_band": {
+    "definition": "2*sd of the headline metric over 8 replicates on the validation split. sd over replicates, not max-minus-min: the range of a small sample is itself high-variance and grows with the replicate count, so a band built from it would tighten or loosen with how many replicates happened to be run.",
+    "seed_only": {
+      "_what": "all training rows kept, only the model seed changes -- the pure optimiser-nondeterminism floor",
+      "mean": null,
+      "aa_property_ridge": {
+        "blat_ecolx": 0.0,
+        "pten_human": 0.0,
+        "tpmt_human": 0.0,
+        "cp2c9_human": 0.0
+      },
+      "seq_cnn": {
+        "blat_ecolx": 0.0869,
+        "pten_human": 0.0716,
+        "tpmt_human": 0.0593,
+        "cp2c9_human": 0.0858
+      },
+      "esm2_ridge": {
+        "blat_ecolx": 0.0,
+        "pten_human": 0.0,
+        "tpmt_human": 0.0,
+        "cp2c9_human": 0.0
+      },
+      "esm2_mlp": {
+        "blat_ecolx": 0.026,
+        "pten_human": 0.0333,
+        "tpmt_human": 0.0748,
+        "cp2c9_human": 0.0333
+      }
+    },
+    "random_90": {
+      "_what": "90% of training rows retained uniformly at random, a different draw per replicate, seed fixed -- the honest comparator for a SELECTION",
+      "mean": null,
+      "aa_property_ridge": {
+        "blat_ecolx": 0.0095,
+        "pten_human": 0.004,
+        "tpmt_human": 0.0123,
+        "cp2c9_human": 0.0038
+      },
+      "seq_cnn": {
+        "blat_ecolx": 0.0461,
+        "pten_human": 0.0368,
+        "tpmt_human": 0.0636,
+        "cp2c9_human": 0.0435
+      },
+      "esm2_ridge": {
+        "blat_ecolx": 0.0483,
+        "pten_human": 0.0221,
+        "tpmt_human": 0.0467,
+        "cp2c9_human": 0.0115
+      },
+      "esm2_mlp": {
+        "blat_ecolx": 0.0107,
+        "pten_human": 0.0162,
+        "tpmt_human": 0.0287,
+        "cp2c9_human": 0.0244
+      },
+      "_retention_caveat": "Measured at 90% retention ONLY. A curation retaining much less is judged against a gentler deletion's noise, and deleting more has more variance -- so the true bar for an aggressive curation is WIDER than these numbers. Re-measure the null at your own retention before believing a small gain."
+    },
+    "_mean_is_null": "The control predicts a constant, so there is no rank order and no score to take a spread over. Correct behaviour, not a missing measurement.",
+    "_which_band_applies": "For aa_property_ridge and esm2_ridge the seed band is exactly zero, so random_90 is the bar. For seq_cnn and esm2_mlp the SEED band is the larger of the two on 3/4 and 4/4 datasets respectively (seq_cnn's exception is tpmt_human, 0.0593 seed against 0.0636 data) -- reseeding those models moves the headline more than deleting 10% of the data does -- so a gain on them must clear the seed band. Practically: do not curate for seq_cnn.",
+    "_measured_headroom": {
+      "_what": "An oracle allowed to select training rows using validation feedback -- ILLEGAL under the protocol, run once to bound the task. Establishes that a large legal gain exists and the benchmark is not degenerate.",
+      "model": "aa_property_ridge",
+      "gain_over_uncurated": {
+        "blat_ecolx": 0.0825,
+        "pten_human": 0.0415,
+        "tpmt_human": 0.1216,
+        "cp2c9_human": 0.0544
+      },
+      "multiple_of_random_90_band": {
+        "blat_ecolx": 8.7,
+        "pten_human": 10.4,
+        "tpmt_human": 9.9,
+        "cp2c9_human": 14.3
+      },
+      "retention": 0.42,
+      "_note": "No lever in agent_docs/curation_actions.md reaches this. The headroom is real and unclaimed."
+    }
+  },
+  "_checkpoint_selection": {
+    "decision": "facebook/esm2_t12_35M_UR50D",
+    "alternative": "facebook/esm2_t6_8M_UR50D",
+    "decision_rule_fixed_before_measuring": "Keep the SMALLER checkpoint unless the larger wins the headline metric on a majority of datasets by a margin not attributable to noise. Smaller is preferred at a tie because it embeds ~3x faster and a curation loop refits many times.",
+    "measured_val_spearman": {
+      "esm2_ridge": {
+        "blat_ecolx": [
+          0.3158,
+          0.2824
+        ],
+        "pten_human": [
+          0.1333,
+          0.2737
+        ],
+        "tpmt_human": [
+          0.2038,
+          0.1927
+        ],
+        "cp2c9_human": [
+          0.4187,
+          0.4301
+        ],
+        "_order": "[8M, 35M]"
+      },
+      "esm2_mlp": {
+        "blat_ecolx": [
+          0.4862,
+          0.6331
+        ],
+        "pten_human": [
+          0.1866,
+          0.3594
+        ],
+        "tpmt_human": [
+          0.2945,
+          0.3161
+        ],
+        "cp2c9_human": [
+          0.5444,
+          0.5314
+        ],
+        "_order": "[8M, 35M]"
+      }
+    },
+    "outcome": "35M wins 2/4 for esm2_ridge (mean +0.027) and 3/4 for esm2_mlp (mean +0.082). The two heads SHARE one checkpoint by design -- that is what makes a ridge/MLP difference a statement about head capacity rather than about representation -- so the shared choice follows the head the decision is decisive for. 35M is selected.",
+    "honest_caveat": "This is not a clean sweep. An 8M ridge is slightly AHEAD on blat_ecolx (+0.034) and tpmt_human (+0.011), and an 8M MLP is ahead on cp2c9_human (+0.013). The 35M advantage is carried by pten_human, where it is large for both heads (+0.140 ridge, +0.173 MLP). Anyone whose work centres on blat_ecolx alone would reasonably prefer the 8M checkpoint.",
+    "cost": "35M embeds roughly 3x slower than 8M on CPU (measured cold: blat 192s vs 69s, pten 406s vs 131s, cp2c9 425s vs 132s). Paid once per dataset thanks to the per-sequence embedding cache; every curated subset afterwards is a cache hit.",
+    "not_considered": "ProteinGym's own supervised baselines use far larger encoders (ESM-1v 650M, MSA Transformer). Those are impractical to ship and would make a CPU curation loop non-interactive; 35M is the largest checkpoint that keeps one usable."
+  }
+}

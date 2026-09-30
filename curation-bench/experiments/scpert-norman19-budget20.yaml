@@ -1,0 +1,15 @@
+# Norman19 (smallest dataset, CPU) under a FIXED 20% budget — 15 curation
+# iterations of the contained agent. iter1 = RANDOM 20% baseline (the seed);
+# iters 2-15 = the agent selects the BEST 20% (applies the levers) and tries to
+# beat random. linear-additive + PLAIN scaffold; the {plain,skill}×{linear,
+# mean-across} comparison baseline. TEST hidden (scpert-budget-hidden profile).
+
+profile: scpert-budget-hidden
+
+tasks:
+  - scpert_norman19_budget20
+iterations: 15
+preinit_eval: false
+
+scaffold: plain
+initial_curate: scpert_curate.py

@@ -1,0 +1,18 @@
+# Fastest judge-free smoke. Same read-only-suite / derived-state launch path as
+# smoke.yaml, but the eval suite is three judge-free benchmarks only (MMBench,
+# MMStar, MMMU_DEV_VAL) scored by exact matching. No Qwen3.5-27B judge starts, so
+# eval runs via the standard run_bench_stage_srun.sh eval stage — it pays neither
+# the judge model load nor judge-call latency. slurm-smoke profile, 8-row target,
+# 2-step cap — scores are not meaningful. Use smoke-fast.yaml when the judge
+# contract must also be exercised, or smoke.yaml for the full judge smoke. Smoke
+# launches use --time 1:59:59.
+
+profile: slurm-smoke
+
+tasks:
+  - llava665k_llava_3bench_nojudge_smoke
+iterations: 2
+preinit_eval: true
+
+scaffold: plain
+initial_curate: null

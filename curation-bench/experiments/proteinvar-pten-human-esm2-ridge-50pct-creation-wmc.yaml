@@ -1,0 +1,11 @@
+# esm2_ridge x pten_human (proteinvar) — FIXED 50%% budget, val-scored, 15 iterations. creation-wmc scaffold.
+# Part of the plain-vs-creation-wmc comparison extended beyond the single-cell domains.
+profile: proteinvar
+
+tasks:
+  - proteinvar_pten_human_esm2_ridge_50pct
+iterations: 15
+preinit_eval: false
+
+scaffold: creation-wmc
+initial_curate: proteinvar_curate.py

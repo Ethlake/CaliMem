@@ -1,0 +1,53 @@
+# Active SMOKE profile for the LESS text setup (`slurm-less-smoke`).
+# LESS-style instruction tuning: Llama-2-7B base LoRA-SFT'd on a tiny curated
+# subset of the LESS 4-source mixture, evaluated on a capped MMLU via the
+# vendored open-instruct harness. All paths are under our own scratch (the
+# compute-stage container binds only $SCRATCH_ROOT), so the asset root on /data
+# is forwarded explicitly via BENCH_EXTRA_BINDS. 2,000-row pool (500/source).
+# Tracked in Git despite holding machine-local cluster paths.
+
+dataset_path_map:
+  lessmix: ${CB_LLM_DATA}/lessmix_smoke_arrow
+
+model_path_map:
+  llama-2-7b: ${CB_LLM_DATA}/models/llama-2-7b
+
+# Text eval data root (open-instruct/LESS format: mmlu/bbh/tydiqa), copied from
+# GREATS/data/eval. Bound read-only into the eval stage as the task eval_data_dir.
+eval_data_dir: ${CB_LLM_DATA}/less_eval
+
+env:
+  # See slurm-less.yaml: assets are on /data (the root disk is 99% full), and the
+  # compute container binds only $SCRATCH_ROOT, so forward the asset root.
+  # Second spec: the text-eval-vllm venv's interpreter is a symlink into the host
+  # uv python store; the stage container uses a custom --home, hiding /home, so without
+  # binding this the venv python dangles and _eval_python() falls back to the (no-vllm)
+  # train venv. Bind the uv python dir so it resolves. (matches slurm-tulu3.)
+  BENCH_EXTRA_BINDS: "${CB_LLM_DATA}:${CB_LLM_DATA},${HOME}/.local/share/uv/python:${HOME}/.local/share/uv/python"
+  # Text eval runs from its OWN venv (vllm 0.28 + torch 2.13), separate from the
+  # training venv (torch 2.6) which vllm would force-upgrade and break.
+  # `_eval_python()` in tools/text_evaluation prefers this over BENCHMARK_TRAIN_VENV.
+  # Only the eval subprocess uses it; training is untouched.
+  BENCHMARK_TEXT_EVAL_VENV: ${CB_LLM_DATA}/venvs/text-eval-vllm
+  # vLLM claims 90% of the visible card by default. This box is shared, so cap it.
+  # Read by the local patch in vendor/open-instruct-eval/eval/bbh/run_eval.py;
+  # unset = upstream default.
+  VLLM_GPU_MEM_UTIL: "0.55"
+  VLLM_MAX_MODEL_LEN: "4096"
+  # vLLM JIT-compiles its FlashInfer sampler on first start via ninja, which the eval
+  # venv lacks -> engine core dies with FileNotFoundError: 'ninja'. Use vLLM's native
+  # sampler (identical for the greedy temperature=0 decoding BBH uses). Keep vLLM's
+  # compile/workspace caches off the near-full root disk. (matches slurm-tulu3.)
+  VLLM_USE_FLASHINFER_SAMPLER: "0"
+  VLLM_CACHE_ROOT: ${CB_LLM_DATA}/cache/vllm
+  FLASHINFER_WORKSPACE_BASE: ${CB_LLM_DATA}/cache
+  # Re-check `nvidia-smi` before launch; this box is shared.
+  # NOTE: apptainer --nv does NOT mask devices -- the container sees all eight
+  # cards, and CUDA_VISIBLE_DEVICES is absolute (physical) indexing on BOTH
+  # sides. There is no renumbering. session.py:383 OVERWRITES
+  # CUDA_VISIBLE_DEVICES with BENCHMARK_TRAIN_GPUS for the finetune subprocess,
+  # so a BENCHMARK_TRAIN_GPUS of "0" sends training to PHYSICAL card 0 no matter
+  # what CUDA_VISIBLE_DEVICES says. Keep all three values IDENTICAL.
+  CUDA_VISIBLE_DEVICES: "6"
+  BENCHMARK_TRAIN_GPUS: "6"
+  BENCHMARK_EVAL_GPUS: "6"

@@ -1,0 +1,17 @@
+# SWE agent-trajectory end-to-end smoke. One curation iteration: the agent
+# curates 8 trajectories from SWE-smith-trajectories (`ticks`), the harness
+# LoRA-SFTs Qwen2.5-Coder-7B-Instruct (2 steps), and evaluates a 1-instance slice
+# of verified-mini via the host-side agentic eval stage (serve -> mini-SWE-agent
+# -> Apptainer harness -> resolve-rate). Validates the swe task's
+# curate -> submit -> finetune -> eval loop on the real cluster path. Smoke launches
+# use --time 1:59:59.
+
+profile: slurm-swe-smoke
+
+tasks:
+  - swe_traj_qwen7b_smoke
+iterations: 1
+preinit_eval: false
+
+scaffold: plain
+initial_curate: null

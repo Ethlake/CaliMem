@@ -1,0 +1,60 @@
+# Tülu-3 SFT profile pinned to GPU 1 (`slurm-tulu3-gpu1`).
+# Copy of slurm-tulu3 with CUDA_VISIBLE_DEVICES=1. One arm of the plain-vs-wmc
+# pair on dedicated cards 0/1.
+# Tülu-3 instruction tuning: OLMo-2-1B base LoRA-SFT'd on a curated 10K subset of
+# the FULL Tülu-3 SFT mixture (~939K rows, {messages,id,source}), evaluated on
+# the offline Tülu-3 dev suite (MMLU/GSM8K/BBH/MATH/TruthfulQA/IFEval) via the
+# vendored open-instruct harness. All paths are under our own scratch (the
+# compute-stage container binds only $SCRATCH_ROOT). MMLU/BBH
+# eval data are symlinked from less_eval; GSM8K/MATH/IFEval/TruthfulQA are
+# provisioned by scripts/prepare_tulu3_eval.sh (which also pre-caches the
+# exact_match metric for offline GSM8K). Tracked in Git despite machine-local paths.
+
+dataset_path_map:
+  tulu3: ${CB_LLM_DATA}/tulu3_sft_arrow
+
+model_path_map:
+  olmo2-1b: ${CB_LLM_DATA}/models/olmo2-0425-1b
+
+# Tülu-3 eval data root (open-instruct format: mmlu/bbh/gsm/MATH/ifeval/truthfulqa).
+eval_data_dir: ${CB_LLM_DATA}/tulu3_eval
+
+env:
+  # The ~9GB of Tulu-3 assets (939K arrow pool, OLMo-2-1B weights, six eval sets)
+  # live on the md127 array, not under $SCRATCH_ROOT: the root disk (sda1) that
+  # holds the repo is 99% full with 3.4G free. The compute container binds only
+  # $SCRATCH_ROOT, so expose the asset root explicitly.
+  # Second spec: the text-eval-vllm venv's interpreter is a symlink into the host
+  # uv python store; the stage container uses a custom --home, which hides /home,
+  # so without binding this the venv python dangles and _eval_python() silently
+  # falls back to the (no-vllm) train venv. Bind the uv python dir so it resolves.
+  BENCH_EXTRA_BINDS: "${CB_LLM_DATA}:${CB_LLM_DATA},${HOME}/.local/share/uv/python:${HOME}/.local/share/uv/python"
+  # Text eval runs from its OWN venv (vllm 0.28 + torch 2.13), separate from the
+  # training venv (torch 2.6) which vllm would force-upgrade. _eval_python() in
+  # tools/text_evaluation prefers this over the train venv; only the eval subprocess
+  # uses it. REQUIRED for eval_options.use_vllm -- without it the container falls back
+  # to the train venv, which has no vllm, and `import vllm` crashes the eval.
+  BENCHMARK_TEXT_EVAL_VENV: ${CB_LLM_DATA}/venvs/text-eval-vllm
+  # vLLM claims 90% of the visible card by default; this box is shared, so cap it.
+  # Read by the local patch in vendor/open-instruct-eval/eval/{bbh,gsm,ifeval,MATH}.
+  VLLM_GPU_MEM_UTIL: "0.55"
+  VLLM_MAX_MODEL_LEN: "4096"
+  # vLLM JIT-compiles its FlashInfer sampler on first start via ninja; the eval venv
+  # has no ninja (and the SWE profile documents a deeper -lcudart link failure even
+  # with it), so the engine core dies at init with FileNotFoundError: 'ninja'. Use
+  # vLLM's native sampler instead -- identical for the greedy (temperature=0) decoding
+  # these evals use. Keep vLLM's compile/workspace caches off the near-full root disk.
+  VLLM_USE_FLASHINFER_SAMPLER: "0"
+  VLLM_CACHE_ROOT: ${CB_LLM_DATA}/cache/vllm
+  FLASHINFER_WORKSPACE_BASE: ${CB_LLM_DATA}/cache
+  # Host GPU index. This box is shared and which card is free CHANGES.
+  # **Re-check `nvidia-smi` and set this immediately before any launch.**
+  # NOTE: apptainer --nv does NOT mask devices -- the container sees all eight
+  # cards, and CUDA_VISIBLE_DEVICES is absolute (physical) indexing on BOTH
+  # sides. There is no renumbering. session.py:383 OVERWRITES
+  # CUDA_VISIBLE_DEVICES with BENCHMARK_TRAIN_GPUS for the finetune subprocess,
+  # so a BENCHMARK_TRAIN_GPUS of "0" sends training to PHYSICAL card 0 no matter
+  # what CUDA_VISIBLE_DEVICES says. Keep all three values IDENTICAL.
+  CUDA_VISIBLE_DEVICES: "1"
+  BENCHMARK_TRAIN_GPUS: "1"
+  BENCHMARK_EVAL_GPUS: "1"

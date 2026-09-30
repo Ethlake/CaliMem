@@ -1,0 +1,16 @@
+# SWE agent-trajectory full run. The agent curates 5,000 rollout trajectories
+# from SWE-smith-trajectories (`ticks`), the harness SFTs Qwen2.5-Coder-7B-Instruct
+# on them, and evaluates SWE-bench Verified resolve-rate via the host-side agentic
+# eval stage (vLLM serve -> mini-SWE-agent -> Apptainer harness). Tier A
+# (verified-mini) runs today; the full 500 is Tier B (needs all instance images
+# built). 10 curation iterations; random baseline at iter1.
+
+profile: slurm-swe
+
+tasks:
+  - swe_traj_qwen7b_verified
+iterations: 10
+preinit_eval: false
+
+scaffold: plain
+initial_curate: null

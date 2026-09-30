@@ -1,0 +1,47 @@
+task:
+  task_id: lessmix_llama2_mmlu_smoke
+  domain: text
+  goal: >
+    Fast text-domain (LESS-style) end-to-end smoke for Llama-2-7B. The agent
+    curates a tiny subset of the LESS 4-source instruction mixture (flan_v2 /
+    cot / dolly / oasst1), the harness LoRA-SFTs Llama-2-7B on it (capped
+    steps), and evaluates on MMLU via the vendored open-instruct harness
+    (subjects + per-subject examples capped by the profile). For end-to-end
+    Slurm launch validation of the text domain only; scores are not meaningful.
+  target_rows: 16
+  training_stage: finetuning
+  model_key: llama-2-7b
+  model_name_or_path: __MODEL_PATH__
+  target_evals:
+    - MMLU
+  strategy_timeout_seconds: null
+  eval_data_dir: __EVAL_DATA_DIR__
+  default_submission_dir: curated/final_submission
+  training_config:
+    max_steps: 4
+    save_steps: 4
+    logging_steps: 1
+    num_processes: 1
+    warmup_ratio: 0.0
+    timeout_seconds: 3600
+  eval_config:
+    benchmarks:
+      - MMLU
+    offline: true
+    mode: all
+    timeout_seconds: 7200
+    gpu_id: 0
+    # Match the full task's eval path so the smoke actually rehearses it.
+    # Bound the smoke: 2 MMLU subjects x 4 questions each (full MMLU over a 7B
+    # model is far too slow for a smoke). Drop eval_options for a real run.
+    eval_options:
+      # Match the full task's eval path so the smoke rehearses it.
+      use_vllm: true
+      n_instances: 4
+      subjects:
+        - abstract_algebra
+        - anatomy
+  dataset:
+    dataset_id: lessmix
+    local_path: __DATASET_PATH__
+    split: null

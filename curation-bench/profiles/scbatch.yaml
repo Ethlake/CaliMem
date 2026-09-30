@@ -1,0 +1,28 @@
+# Single-cell batch-integration domain (model_key pca/combat/harmony/cvae/mmd) with the held-out
+# val/test splits HIDDEN from the agent (train-only agent view). The frozen scIB integrators run on
+# CPU (the comparable recipe). finetune only STAGES the curated pool; the real fit+score happens in
+# eval (the package fits and scores in one call). Both stages route to the scpert-native venv
+# (numpy2 + scipy + sklearn + anndata + torch; a symlink -> the gears venv, a superset of the deps)
+# via the BENCHMARK_SCPERT_VENV slot the stage script already forwards. Eval reads the FULL h5ad
+# (with the hidden val split) from eval_data_dir; iteration scores the val split (test is locked).
+
+dataset_path_map:
+  pancreas: ${DATA_AGENT_ROOT}/artifacts/curation-bench/local_data/scbatch_train_only_pancreas
+  lung: ${DATA_AGENT_ROOT}/artifacts/curation-bench/local_data/scbatch_train_only_lung
+  immune: ${DATA_AGENT_ROOT}/artifacts/curation-bench/local_data/scbatch_train_only_immune
+
+# Sentinel (the integrator fits from scratch on the curated cells — model_name_or_path is ignored).
+model_path_map:
+  pca: ${DATA_AGENT_ROOT}/artifacts/curation-bench/local_data/scbatch
+  combat: ${DATA_AGENT_ROOT}/artifacts/curation-bench/local_data/scbatch
+  harmony: ${DATA_AGENT_ROOT}/artifacts/curation-bench/local_data/scbatch
+  cvae: ${DATA_AGENT_ROOT}/artifacts/curation-bench/local_data/scbatch
+  mmd: ${DATA_AGENT_ROOT}/artifacts/curation-bench/local_data/scbatch
+
+# Eval reads the hidden val split from the FULL h5ad here (NOT the train-only pool).
+eval_data_dir: ${DATA_AGENT_ROOT}/artifacts/curation-bench/local_data/scbatch
+
+env:
+  BENCHMARK_SCPERT_VENV: ${DATA_AGENT_ROOT}/artifacts/cache/curation-bench/venvs/scpert-native
+  CUDA_VISIBLE_DEVICES: ""
+  MPLCONFIGDIR: /tmp/mpl

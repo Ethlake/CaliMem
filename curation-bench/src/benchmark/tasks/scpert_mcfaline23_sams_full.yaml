@@ -1,0 +1,48 @@
+task:
+  task_id: scpert_mcfaline23_sams_full
+  domain: scpert
+  goal: "Single-cell perturbation prediction under a FULL budget (100% of training data) (McFaline23 (covariate-transfer))\
+    \ with SAMS-VAE \u2014 a self-contained NATIVE PyTorch reimplementation (ported from PerturBench into curation-bench's\
+    \ PerturbationModel interface; NO PerturBench / lightning / hydra / torch-geometric / cell-gears dependency). The agent\
+    \ selects a coreset of exactly 147780 TRAIN cells; SAMS-VAE is fit on that subset (per-dataset tuned schedule, early-stopping\
+    \ on a manufactured val split) and scored on the held-out TEST split (7 metrics, headline cosine_logfc). iter1 is a RANDOM\
+    \ baseline (the seed); the agent's job is to select the BEST subset by applying the curation levers and beat random. `submit`\
+    \ rejects any submission whose cell count != target_rows or that contains test cells.\n"
+  target_rows: 738901
+  training_stage: finetuning
+  model_key: sams
+  model_name_or_path: __MODEL_PATH__
+  target_evals:
+  - cosine_logfc
+  - pearson_delta
+  - pearson_delta_de@20
+  - rmse
+  - r2_delta
+  - deg_recovery_DES@20
+  - rank_rmse
+  strategy_timeout_seconds: null
+  eval_data_dir: __EVAL_DATA_DIR__
+  default_submission_dir: curated/final_submission
+  training_config:
+    num_processes: 1
+    extra:
+      dataset_name: mcfaline23
+      model_name: sams
+    timeout_seconds: 64800
+  eval_config:
+    benchmarks:
+    - cosine_logfc
+    - pearson_delta
+    - pearson_delta_de@20
+    - rmse
+    - r2_delta
+    - deg_recovery_DES@20
+    - rank_rmse
+    offline: true
+    timeout_seconds: 5400
+    eval_options:
+      dataset_name: mcfaline23
+  dataset:
+    dataset_id: mcfaline23
+    local_path: __DATASET_PATH__
+    split: null

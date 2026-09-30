@@ -1,0 +1,54 @@
+task:
+  task_id: proteinvar_blat_ecolx_esm2_mlp_50pct
+  domain: proteinvar
+  goal: >
+    Protein variant-effect prediction under a FIXED budget (blat_ecolx) with esm2_mlp. The agent selects a coreset of exactly 1447 TRAIN variants — the ONLY legal operation is DROPPING rows (values, columns, dtypes and labels are immutable, and there is no feature mask in this domain); a frozen model is then fit on that subset under the frozen recipe and scored on the held-out val split (headline spearman). The splits are residue-position-DISJOINT, so the task is extrapolation to unseen positions: the runner re-derives eval_positions_seen_in_train every run and a non-zero value zeroes the tracked score. Beyond the exact budget, the package enforces its own composition floors (>=25%% of canonical train, >=30 distinct positions, >=10 distinct substituted amino acids, non-zero DMS_score variance). iter1 is a RANDOM floor-safe baseline; the agent's job is to select a BETTER subset and beat it.
+  target_rows: 1447
+  training_stage: finetuning
+  model_key: esm2_mlp
+  model_name_or_path: __MODEL_PATH__
+  target_evals:
+    - spearman
+    - ndcg
+    - top_decile_recall
+    - auc
+    - mcc
+    - pearson
+    - rmse
+    - eval_positions_seen_in_train
+    - train_retention
+    - score_valid
+  strategy_timeout_seconds: null
+  eval_data_dir: __EVAL_DATA_DIR__
+  default_submission_dir: curated/final_submission
+  training_config:
+    num_processes: 1
+    extra:
+      dataset_name: blat_ecolx
+      # Selects the concrete frozen model. The trainer only stages the curated pool; the real
+      # fit+score runs in eval (the package fits and scores in one call).
+      model_name: esm2_mlp
+      seed: 0
+    timeout_seconds: 7200
+  eval_config:
+    benchmarks:
+    - spearman
+    - ndcg
+    - top_decile_recall
+    - auc
+    - mcc
+    - pearson
+    - rmse
+    - eval_positions_seen_in_train
+    - train_retention
+    - score_valid
+    offline: true
+    timeout_seconds: 3600
+    eval_options:
+      dataset_name: blat_ecolx
+      model_name: esm2_mlp
+      seed: 0
+  dataset:
+    dataset_id: blat_ecolx
+    local_path: __DATASET_PATH__
+    split: null

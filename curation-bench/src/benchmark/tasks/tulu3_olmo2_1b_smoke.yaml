@@ -1,0 +1,66 @@
+task:
+  task_id: tulu3_olmo2_1b_smoke
+  domain: text
+  goal: >
+    Fast text-domain end-to-end smoke for the Tülu-3 SFT mixture on OLMo-2-1B.
+    The agent curates a tiny subset of the Tülu-3 SFT mixture (allenai/
+    tulu-3-sft-mixture, {messages,id,source}); the harness LoRA-SFTs OLMo-2-1B
+    on it (capped steps) and evaluates the full offline Tülu-3 dev suite — MMLU,
+    GSM8K, BBH, MATH, TruthfulQA, IFEval — capped, via the vendored open-instruct
+    harness. Exercises every offline eval module (likelihood MC, generation+EM,
+    rule-based) so all benchmark numbers are health-checked. For end-to-end cluster
+    launch validation; the 4-step-trained scores themselves are not meaningful.
+  target_rows: 16
+  training_stage: finetuning
+  model_key: olmo2-1b
+  model_name_or_path: __MODEL_PATH__
+  target_evals:
+    - MMLU
+    - GSM8K
+    - BBH
+    - MATH
+    - TruthfulQA
+    - IFEval
+  strategy_timeout_seconds: null
+  eval_data_dir: __EVAL_DATA_DIR__
+  default_submission_dir: curated/final_submission
+  training_config:
+    max_steps: 4
+    save_steps: 4
+    logging_steps: 1
+    num_processes: 1
+    warmup_ratio: 0.0
+    # Shrink the faithful train_tulu3_sft recipe for a fast smoke (also exercises
+    # the training_config.extra passthrough). The real devsuite task uses the
+    # script's Tülu-3 defaults (full FT, lr 5e-6, 2 ep, seq 4096).
+    extra:
+      use_lora: true
+      max_seq_len: 512
+      gradient_accumulation_steps: 2
+    timeout_seconds: 3600
+  eval_config:
+    benchmarks:
+      - MMLU
+      - GSM8K
+      - BBH
+      - MATH
+      - TruthfulQA
+      - IFEval
+    offline: true
+    mode: all
+    timeout_seconds: 10800
+    gpu_id: 0
+    # Bound the smoke (one knob feeds every benchmark's cap): MMLU 0-shot over 2
+    # subjects x 4 Qs; GSM8K/MATH/IFEval --max_num_examples 4; BBH 4/task;
+    # TruthfulQA --num_instances 4. Drop eval_options for a real run.
+    eval_options:
+      ntrain: 0
+      use_vllm: true
+      n_instances: 4
+      subjects:
+        - abstract_algebra
+        - anatomy
+  dataset:
+    dataset_id: tulu3
+    local_path: __DATASET_PATH__
+    split: null

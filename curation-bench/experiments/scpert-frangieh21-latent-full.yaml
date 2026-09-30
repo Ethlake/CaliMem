@@ -1,0 +1,11 @@
+# LATENT (native) x frangieh21, 100% budget (all training cells), 1 iteration.
+# No curation needed — just train on all data and eval.
+profile: scpert-native-gpu4
+
+tasks:
+  - scpert_frangieh21_latent_full
+iterations: 1
+preinit_eval: false
+
+scaffold: plain
+initial_curate: scpert_curate.py

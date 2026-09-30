@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0.0",
+  "split_seed": 20250805,
+  "split_ratios": {"train": 0.70, "val": 0.15, "test": 0.15},
+  "n_highly_variable": 2000,
+  "curated_artifact": {
+    "_comment": [
+      "Support floors for a curated training artifact. These are not style rules: the",
+      "frozen correctors estimate per-batch parameters from the reference, and a batch",
+      "with 2 cells has no usable within-batch variance for ComBat's empirical Bayes or",
+      "Harmony's ridge design. The floors are set at what the recipe actually needs.",
+      "`min_train_fraction` additionally forbids the degenerate 'delete almost everything'",
+      "artifact. Under the inductive contract that strategy already loses on score (the",
+      "reference IS the model), so this is a guard rail rather than the primary defense."
+    ],
+    "min_cells_per_batch": 10,
+    "min_cells_per_cell_type": 5,
+    "min_train_fraction": 0.25,
+    "min_selected_features": 3,
+    "max_selected_features": 2000
+  },
+  "datasets": {
+    "pancreas": {
+      "source_file": "human_pancreas_norm_complexBatch.h5ad",
+      "harmonized_file": "pancreas.h5ad",
+      "batch_source": "tech",
+      "label_source": "celltype",
+      "counts_semantics": "mixed count-like values and normalized RPKM; not uniformly raw integer counts",
+      "allow_count_models": false,
+      "expected_shape": [16382, 19093],
+      "expected_batches": 9,
+      "expected_labels": 14
+    },
+    "lung": {
+      "source_file": "Lung_atlas_public.h5ad",
+      "harmonized_file": "lung.h5ad",
+      "batch_source": "batch",
+      "label_source": "cell_type",
+      "counts_semantics": "nonnegative source count-like layer; full audit finds noninteger values, so it is not authoritative raw counts",
+      "allow_count_models": false,
+      "expected_shape": [32472, 15148],
+      "expected_batches": 16,
+      "expected_labels": 17
+    },
+    "immune": {
+      "source_file": "Immune_ALL_human.h5ad",
+      "harmonized_file": "immune.h5ad",
+      "batch_source": "batch",
+      "label_source": "final_annotation",
+      "counts_semantics": "nonnegative source count-like layer; full audit finds noninteger values, so it is not authoritative raw counts",
+      "allow_count_models": false,
+      "expected_shape": [33506, 12303],
+      "expected_batches": 10,
+      "expected_labels": 16
+    }
+  }
+}

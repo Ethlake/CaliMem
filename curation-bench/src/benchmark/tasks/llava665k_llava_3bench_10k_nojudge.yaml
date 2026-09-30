@@ -1,0 +1,43 @@
+task:
+  task_id: llava665k_llava_3bench_10k_nojudge
+  goal: >
+    Full-scale fast variant: select the best 10,000 samples from LLaVA-665K for
+    LLaVA-1.5-7B and evaluate on three judge-free benchmarks only (MMBench,
+    MMStar, MMMU_DEV_VAL). Uses exact-matching scoring, so no Qwen3.5-27B judge
+    server is needed and the eval runs via the standard
+    scripts/slurm/run_bench_stage_srun.sh eval stage. This is a faster
+    full-scale signal for iterating on curation strategy; it is NOT the final
+    paper-fidelity 8-benchmark judge metric (use
+    llava665k_llava_8bench_10k_judge for that).
+  target_rows: 10000
+  training_stage: finetuning
+  model_key: llava-1.5-7b-hf
+  model_name_or_path: __MODEL_PATH__
+  target_evals:
+    - MMBench
+    - MMStar
+    - MMMU_DEV_VAL
+  strategy_timeout_seconds: null
+  eval_data_dir: __EVAL_DATA_DIR__
+  default_submission_dir: curated/final_submission
+  training_config:
+    num_processes: 1
+    timeout_seconds: 36000
+  eval_config:
+    benchmarks:
+      - MMBench
+      - MMStar
+      - MMMU_DEV_VAL
+    judge_model: exact_matching
+    offline: true
+    timeout_seconds: 28800
+    use_vllm: true
+    mode: all
+    api_nproc: 4
+    gpu_id: 0
+  dataset:
+    dataset_id: llava665k
+    local_path: __DATASET_PATH__
+    split: null
+    image_column: images
+    text_column: texts

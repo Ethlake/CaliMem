@@ -1,0 +1,56 @@
+task:
+  task_id: opencode_qwen1.5b_smoke
+  domain: code
+  goal: >
+    Fast code-domain end-to-end smoke for the OpenCodeInstruct setup on
+    Qwen2.5-Coder-1.5B-Instruct. The agent curates a tiny subset of
+    OpenCodeInstruct ({messages,...}); the harness LoRA-SFTs Qwen2.5-Coder-1.5B
+    (capped steps) and evaluates the Tier-A offline code benchmarks — HumanEval+ +
+    MBPP — capped, via the vendored functional-correctness harness (pass@1,
+    native ChatML prompting). For end-to-end Slurm launch validation; the
+    4-step-trained scores themselves are not meaningful (a real-attempt 0 is
+    healthy; an empty/crash 0 is a bug).
+  target_rows: 16
+  training_stage: finetuning
+  model_key: qwen2.5-coder-1.5b-instruct
+  model_name_or_path: __MODEL_PATH__
+  target_evals:
+    # Mirrors the full task (2026-09-06): HumanEval+ not HumanEval, so the smoke
+    # exercises the path the real run takes. Same cost, same 164 problems.
+    - HumanEvalPlus
+    - MBPP
+  strategy_timeout_seconds: null
+  eval_data_dir: __EVAL_DATA_DIR__
+  default_submission_dir: curated/final_submission
+  training_config:
+    max_steps: 4
+    save_steps: 4
+    logging_steps: 1
+    num_processes: 1
+    warmup_ratio: 0.0
+    # Shrink the faithful train_opencode_sft recipe for a fast smoke (also
+    # exercises the training_config.extra passthrough). The real code4bench task
+    # uses the script's defaults (full FT, lr 5e-6, cosine, seq 2048, 3 ep).
+    extra:
+      use_lora: true
+      max_seq_len: 1024
+      gradient_accumulation_steps: 2
+    timeout_seconds: 3600
+  eval_config:
+    benchmarks:
+      - HumanEvalPlus
+      - MBPP
+    offline: true
+    mode: all
+    timeout_seconds: 10800
+    gpu_id: 0
+    # Match the full task's eval path so the smoke actually rehearses it.
+    # Bound the smoke: HumanEval/MBPP --max_num_examples 4.
+    eval_options:
+      # Match the full task's eval path so the smoke rehearses it.
+      use_vllm: true
+      n_instances: 4
+  dataset:
+    dataset_id: opencodeinstruct
+    local_path: __DATASET_PATH__
+    split: null

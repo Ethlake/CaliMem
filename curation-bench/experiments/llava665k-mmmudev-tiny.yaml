@@ -1,0 +1,20 @@
+# Tiny fast-iteration experiment: 50-step LLaVA-1.5-7B finetune, evaluated on the
+# full MMMU dev split (150 questions, MMMU_DEV_VAL, exact matching, no judge).
+# Uses the plain-mmmu-dev scaffold, which requires per-iteration autodiff
+# (per-question prediction changes vs the previous iteration) and a
+# /workspace/observations.md diagnosis log. eval0 is seeded (preinit_eval), so
+# the agent starts at iter_001 and its first autodiff is against iter_000.
+#
+# Requires the slurm-mmmu-dev profile (eval_data_dir = the 150-row dev TSV). For
+# the even smaller 20-question variant, use llava665k-mmmudev-tiny20.yaml. This is a cheap
+# iteration signal, NOT a paper-fidelity metric (use llava665k-full for that).
+
+profile: slurm-mmmu-dev
+
+tasks:
+  - llava665k_llava_mmmudev_tiny
+iterations: 8
+preinit_eval: true
+
+scaffold: plain-mmmu-dev
+initial_curate: null

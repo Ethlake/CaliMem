@@ -1,0 +1,13 @@
+# CPA (native) x frangieh21, creation-wmc scaffold (creation + world-model layer), 11-iteration
+# run. frangieh-cpa is the least-collapsed frangieh cell (rank ~0.32, real signal), so it's a
+# meaningful wmc test (unlike frangieh latent/sams/gears which collapse). prev-3 best: plain
+# 0.220 (rank 0.34). GPU 7 (scpert-native-gpu7).
+profile: scpert-native-gpu5
+
+tasks:
+  - scpert_frangieh21_cpa
+iterations: 11
+preinit_eval: false
+
+scaffold: creation-wmc
+initial_curate: scpert_curate.py

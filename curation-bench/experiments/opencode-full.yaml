@@ -1,0 +1,22 @@
+# OpenCodeInstruct full run. The agent curates 10,000 rows from OpenCodeInstruct,
+# the harness SFTs Qwen2.5-Coder-1.5B-Instruct on it, and evaluates HumanEval+ and
+# MBPP. 16 curation iterations; base model at iter_000, random baseline at iter1.
+#
+# Scores are NOT comparable with runs before 2026-09-06: the eval went greedy (it had
+# been sampling at temperature 0.1, unseeded) and HumanEval left the composite.
+# Nor with runs before 2026-09-06 21:50: HumanEval+ now gets the HumanEvalPack
+# instructions (--data_file_hep). Without them the eval printed "will result in
+# significantly worse performance" and made the model re-emit the signature; with
+# them the signature sits in the assistant prefix. Prompt changed -> scores changed.
+
+profile: slurm-opencode-gpu6
+
+tasks:
+  - opencode_qwen1.5b_code4bench
+iterations: 10
+# Base anchor. Without it the first plain/wmc pair ran 18 iterations before anyone
+# could tell that SFT was net negative against the untrained model. Costs one eval.
+preinit_eval: true
+
+scaffold: plain
+initial_curate: null

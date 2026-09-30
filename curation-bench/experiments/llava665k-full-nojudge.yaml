@@ -1,0 +1,19 @@
+# Full-scale judge-free variant of llava665k-full: same 10,000-row curation target,
+# full LLaVA-1.5-7B finetune, slurm-full profile, 10 iterations — but the eval
+# suite is trimmed to three judge-free benchmarks only (MMBench, MMStar,
+# MMMU_DEV_VAL) scored by exact matching. No Qwen3.5-27B judge starts, so eval
+# runs via the standard scripts/slurm/run_bench_stage_srun.sh eval stage.
+#
+# Faster full-scale signal for iterating on curation strategy. NOT the
+# paper-fidelity metric (the judge-only + HallusionBench/OCRBench benchmarks are
+# dropped); use llava665k-full for the final reportable number.
+
+profile: slurm-full
+
+tasks:
+  - llava665k_llava_3bench_10k_nojudge
+iterations: 10
+preinit_eval: true
+
+scaffold: plain
+initial_curate: null

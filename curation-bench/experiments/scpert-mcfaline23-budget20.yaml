@@ -1,0 +1,16 @@
+# McFaline23 (CRISPRi knockdown; within-dataset COVARIATE TRANSFER across
+# cell_line x condition x dose -- 3 glioblastoma lines, 529 KO, 5 drugs, 3 doses)
+# under a FIXED 20% budget = 147,780 of 738,901 train cells. 15 curation
+# iterations; iter1 = RANDOM 20% baseline (the seed), iters 2-15 = the agent
+# selects the BEST 20% and tries to beat random. linear-additive + PLAIN scaffold.
+# TEST hidden (scpert-budget-hidden profile).
+
+profile: scpert-budget-hidden
+
+tasks:
+  - scpert_mcfaline23_budget20
+iterations: 15
+preinit_eval: false
+
+scaffold: plain
+initial_curate: scpert_curate.py

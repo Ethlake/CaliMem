@@ -1,0 +1,32 @@
+# Active SMOKE profile for the single-cell perturbation task (`scpert-smoke`).
+# The frozen LinearAdditiveModel (CPU/NumPy) fit on a curated subset of the
+# Norman19 TRAIN cells, scored on the held-out TEST split (6 perturbation
+# metrics). Compute runs in the curation-train vendor venv (which carries
+# anndata). Tracked in Git despite holding machine-local paths.
+#
+# The dataset is a DIRECTORY (containing <dataset_id>.h5ad) placed under the
+# repo's local_data so it is inside $SCRATCH_ROOT and visible to both the agent
+# container and the compute stage (the bare .h5ad lives on /data via a
+# bind-mount; see ENV-README.md). dataset_path_map and eval_data_dir point at
+# the same directory: the agent reads the train split from it; the eval backend
+# reads the held-out test split of the raw h5ad from it.
+
+dataset_path_map:
+  norman19: ${DATA_AGENT_ROOT}/artifacts/curation-bench/local_data/scpert
+
+# LinearAdditive has no pretrained checkpoint; model_name_or_path is a sentinel
+# the trainer ignores. Pointed at the (existing) dataset dir so resolution never
+# dangles.
+model_path_map:
+  linear-additive: ${DATA_AGENT_ROOT}/artifacts/curation-bench/local_data/scpert
+  mean-baseline: ${DATA_AGENT_ROOT}/artifacts/curation-bench/local_data/scpert
+  mean-across-training: ${DATA_AGENT_ROOT}/artifacts/curation-bench/local_data/scpert
+
+eval_data_dir: ${DATA_AGENT_ROOT}/artifacts/curation-bench/local_data/scpert
+
+# CPU model — no GPU needed. (Kept for parity with the other profiles; the
+# scpert-linear trainer is an early non-accelerate branch and never reads these.)
+env:
+  CUDA_VISIBLE_DEVICES: "0"
+  BENCHMARK_TRAIN_GPUS: "0"
+  BENCHMARK_EVAL_GPUS: "0"

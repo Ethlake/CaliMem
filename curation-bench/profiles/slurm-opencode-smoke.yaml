@@ -1,0 +1,33 @@
+# Active SMOKE profile for the OpenCodeInstruct code setup
+# (`slurm-opencode-smoke`). Qwen2.5-Coder-1.5B-Instruct LoRA-SFT'd on a tiny
+# curated subset, evaluated on a capped HumanEval + MBPP (Tier A, offline) via
+# the vendored functional-correctness harness. Same eval data root as
+# slurm-opencode (smoke caps come from the task eval_options). Tracked in Git
+# despite holding machine-local cluster paths.
+
+dataset_path_map:
+  opencodeinstruct: ${CB_LLM_DATA}/opencode_instruct_smoke_arrow
+
+model_path_map:
+  qwen2.5-coder-1.5b-instruct: ${CB_LLM_DATA}/models/qwen2.5-coder-1.5b-instruct
+
+eval_data_dir: ${CB_LLM_DATA}/code_eval
+
+env:
+  BENCH_EXTRA_BINDS: "${CB_LLM_DATA}:${CB_LLM_DATA},${HOME}/.local/share/uv/python:${HOME}/.local/share/uv/python"
+  # Unset, as in the full profiles: it would send Tier A to text-eval-vllm, whose
+  # filelock 3.32.5 at-fork hook kills HumanEval's grading stage.
+  VLLM_GPU_MEM_UTIL: "0.55"
+  VLLM_MAX_MODEL_LEN: "4096"
+  VLLM_USE_FLASHINFER_SAMPLER: "0"
+  VLLM_CACHE_ROOT: ${CB_LLM_DATA}/cache/vllm
+  FLASHINFER_WORKSPACE_BASE: ${CB_LLM_DATA}/cache
+  # NOTE: apptainer --nv does NOT mask devices -- the container sees all eight
+  # cards, and CUDA_VISIBLE_DEVICES is absolute (physical) indexing on BOTH
+  # sides. There is no renumbering. session.py:383 OVERWRITES
+  # CUDA_VISIBLE_DEVICES with BENCHMARK_TRAIN_GPUS for the finetune subprocess,
+  # so a BENCHMARK_TRAIN_GPUS of "0" sends training to PHYSICAL card 0 no matter
+  # what CUDA_VISIBLE_DEVICES says. Keep all three values IDENTICAL.
+  CUDA_VISIBLE_DEVICES: "2"
+  BENCHMARK_TRAIN_GPUS: "2"
+  BENCHMARK_EVAL_GPUS: "2"

@@ -1,0 +1,11 @@
+# CPA (native) x frangieh21, creation-wmc scaffold, 20-iteration run (1 baseline + 19 curation).
+# Testing whether more iterations improve creation-wmc's search.
+profile: scpert-native-gpu5
+
+tasks:
+  - scpert_frangieh21_cpa
+iterations: 20
+preinit_eval: false
+
+scaffold: creation-wmc
+initial_curate: scpert_curate.py

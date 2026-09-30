@@ -1,0 +1,161 @@
+{
+  "schema_version": "1.0.0",
+  "_source_note": [
+    "Three datasets, one per EVIDENCE TYPE for non-coding variant effect. That is the selection",
+    "rule, and it is not arbitrary: the scorecard's central warning for this task is that there",
+    "is no clean ground-truth set of causal non-coding variants, so every available label is a",
+    "proxy with its own failure mode. Clinical annotation is partly circular; eQTL association",
+    "is confounded by linkage disequilibrium; a reporter assay measures episomal activity rather",
+    "than endogenous effect. A curation strategy that only works on one of them has found a",
+    "property of that proxy, not of non-coding variant effect.",
+    "See data/DATASETS.md for the adoption evidence and the failure mode of each label."
+  ],
+  "genome": {
+    "assembly": "GRCh38/hg38",
+    "source": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.fa.gz",
+    "coordinate_convention": "0-based; the reference base of a variant is genome[chromosome][start]",
+    "_verified": "Checked on 2,000 sampled variants from EVERY dataset: the reference base at genome[chrom][start] equals the stated ref allele in 100.0% of cases, and the 1-based reading matches only 22.7-30.9%. The convention is therefore established by measurement, not by assumption."
+  },
+  "window": {
+    "flank_bp": 250,
+    "total_bp": 501,
+    "_provenance": [
+      "501 bp centred on the variant. Two constraints fix this. Upward: DNA_bert_6 tokenises",
+      "overlapping 6-mers and accepts 512 positions, so 501 bp (498 tokens) is the largest",
+      "window that fits without truncation. Downward: a shorter window loses the flanking",
+      "regulatory context that distinguishes a functional variant from a neutral one.",
+      "Cost, measured on this machine: 126.5 ms/sequence on CPU and 8.5 ms on GPU at 501 bp,",
+      "against 63.0 and 3.6 ms at 251 bp. The window is part of the frozen recipe."
+    ]
+  },
+  "subsample": {
+    "n_per_dataset": 15000,
+    "seed": 0,
+    "rule": "uniform random within each (split, label) cell, preserving both the split proportions and the natural positive rate of the source",
+    "_provenance": [
+      "The sources hold 103k-147k variants each. Embedding all of them with the frozen DNA",
+      "language model would cost about 5 hours of CPU per dataset, which makes the first run of",
+      "a curation loop impractical and buys nothing: 15,000 variants already give 1,000+",
+      "positives per dataset and a validation cohort in the thousands.",
+      "The subsample PRESERVES the natural class balance rather than rebalancing it. That is",
+      "deliberate. Class balance is one of the curation levers an agent is being scored on, so",
+      "the package must not pre-empt it -- shipping a pre-balanced dataset would hand the agent",
+      "a decision the benchmark exists to measure."
+    ]
+  },
+  "datasets": {
+    "clinvar_splice": {
+      "source_file": "variant_effects_disease.bed",
+      "provenance": "BEND (Marin et al., 2023), CC BY 4.0; derived from ClinVar with Ensembl VEP consequences",
+      "evidence_type": "clinical annotation",
+      "label_positive": "Pathogenic or Likely pathogenic",
+      "label_negative": "Benign or Likely benign",
+      "filter": "splice-proximal consequences only",
+      "consequences": [
+        "splice_region_variant",
+        "splice_polypyrimidine_tract_variant",
+        "splice_donor_variant",
+        "splice_acceptor_variant",
+        "splice_donor_region_variant",
+        "splice_donor_5th_base_variant"
+      ],
+      "split_scheme": "chromosome",
+      "_why_splice_only": [
+        "MEASURED: 21,078 of the 21,458 pathogenic non-coding variants in this source (98.2%)",
+        "are splice-proximal. Restricted to the other consequence classes the positive rate",
+        "collapses to 0.14% (deep intronic), 0.40% (UTR/promoter-proximal) and 0.30%",
+        "(non-coding exon) -- too few positives per chromosome to support a held-out split.",
+        "So 'ClinVar non-coding' is, as a prediction problem, very nearly a splicing problem.",
+        "Restricting to the splice-proximal set states that plainly instead of shipping a",
+        "dataset whose name promises regulatory variants and whose labels deliver splicing."
+      ]
+    },
+    "eqtl_grasp": {
+      "source_file": "variant_effects_expression.bed",
+      "provenance": "BEND (Marin et al., 2023), CC BY 4.0; DeepSEA's eQTL set (Zhou & Troyanskaya 2015) from GRASP and 1000 Genomes",
+      "evidence_type": "population genetics",
+      "label_positive": "GRASP eQTL",
+      "label_negative": "1000 Genomes variant not reported as an eQTL",
+      "filter": "none",
+      "split_scheme": "chromosome_then_position",
+      "_split_deviation": [
+        "This source spans only chr1 (80,214 variants) and chr10 (25,048); chr9 contains",
+        "exactly ONE variant. A three-way chromosome-disjoint split is therefore impossible.",
+        "train is chr1; val and test are the two halves of chr10 split at its median position.",
+        "So train never shares a chromosome with either evaluation cohort -- the leakage that",
+        "matters -- but val and test share chr10 and are only position-disjoint. Stated here",
+        "because it is a real weakening of the split, not a detail."
+      ]
+    },
+    "mpra_hepg2": {
+      "source_file": "IGVFFI4378PZYI.bed.gz",
+      "provenance": "IGVF Consortium, Nadav Ahituv lab (UCSF), award HG011966, accession IGVFFI4378PZYI, status released; MPRA in HepG2",
+      "evidence_type": "experimental reporter assay",
+      "label_positive": "expression-modulating variant (emVar) at FDR < 0.05",
+      "label_negative": "assayed variant not significant at FDR < 0.05",
+      "filter": "none",
+      "fdr_threshold": 0.05,
+      "split_scheme": "chromosome",
+      "_label_note": [
+        "The source reports a continuous log2 fold change with a q-value per variant. The",
+        "binary emVar call at FDR < 0.05 is the field's standard definition and is what makes",
+        "this dataset comparable to the other two, which are binary by construction.",
+        "FDR < 0.05 gives 10,157 positives (6.9%); FDR < 0.01 would give 7,159 (4.9%). The",
+        "looser, conventional threshold is used and the continuous log2FC is carried through",
+        "in the harmonised file so the choice is inspectable rather than baked in."
+      ]
+    }
+  },
+  "chromosome_split": {
+    "val": [
+      "chr5",
+      "chr6",
+      "chr7"
+    ],
+    "test": [
+      "chr8",
+      "chr9",
+      "chr10"
+    ],
+    "_comment": [
+      "Everything not named here is train. Holding out WHOLE chromosomes is the standard",
+      "control for homology leakage in genomics: variants at the same locus share sequence",
+      "context, so a random split lets a model memorise a region instead of learning a rule.",
+      "data/validate.py re-derives the disjointness from the shipped rows rather than trusting",
+      "this comment."
+    ],
+    "_why_these_chromosomes": [
+      "Measured, not conventional. Held-out chromosomes must be large enough that the scored",
+      "cohort is stable: this task's headline is auPRC on an imbalanced label, and auPRC over a",
+      "few dozen positives is noise. Chromosome shares were computed on both 24-chromosome",
+      "sources and these three-chromosome blocks give val 13.7-14.3% and test 11.9-12.5%,",
+      "against 4.2-4.6% and 8.2-8.3% for the single-chromosome choice tried first.",
+      "At 15,000 variants that is roughly 2,100 val / 1,800 test per dataset, carrying 420 and",
+      "370 positives on clinvar_splice and 143 and 120 on mpra_hepg2.",
+      "No claim is made that these are the chromosomes any published model held out; they are",
+      "chosen here on cohort size alone."
+    ]
+  },
+  "curated_artifact": {
+    "_comment": [
+      "Support floors for a curated training artifact. Not style rules: below these counts the",
+      "frozen models estimate nothing usable.",
+      "min_positives/min_negatives (100 each) are the real degeneracy guard, and min_positives is",
+      "the one that bites -- these are imbalanced labels and 'delete the negatives' is the first",
+      "curation anyone tries.",
+      "min_train_fraction is 0.10, NOT the 0.25 used by the sibling packages, and the reason is",
+      "measured: 1-to-1 class balancing is a standard published technique, and on a 6.9%-positive",
+      "dataset it necessarily retains only 13.8% of rows. A 0.25 floor made balancing legal on",
+      "clinvar_splice (20.4% positive, retains 41%) and ILLEGAL on both imbalanced datasets --",
+      "forbidding the obvious lever precisely where imbalance makes it interesting. A floor that",
+      "outlaws a standard technique is measuring the floor, not the curation.",
+      "min_chromosomes is applied RELATIVE to what the dataset has: it is capped at the number of",
+      "chromosomes in canonical train. eqtl_grasp's train split is a single chromosome by",
+      "construction, and an absolute floor of 5 made every possible curation of it illegal."
+    ],
+    "min_train_fraction": 0.1,
+    "min_positives": 100,
+    "min_negatives": 100,
+    "min_chromosomes": 5
+  }
+}

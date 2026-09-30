@@ -1,0 +1,76 @@
+# Copy of slurm-swe pinned to GPU 5. One arm of the plain-vs-creation-wmc
+# pair; the arms differ ONLY in scaffold and GPU. Keep in sync with slurm-swe.yaml.
+# Qwen2.5-Coder-7B-Instruct SFT'd on a curated 5K subset of SWE-smith-trajectories
+# (`ticks`), evaluated on SWE-bench Verified via the host-side agentic eval stage
+# (vLLM serve -> mini-SWE-agent -> grading harness). Tracked in Git despite
+# holding machine-local paths.
+
+dataset_path_map:
+  swesmith_trajectories: ${CB_LLM_DATA}/swesmith_trajectories_ticks_arrow
+
+model_path_map:
+  qwen2.5-coder-7b-instruct: ${CB_LLM_DATA}/models/qwen2.5-coder-7b-instruct
+
+eval_data_dir: ${CB_LLM_DATA}/swe_eval
+
+env:
+  # Assets live on the md127 array (root disk sda1 is 99% full). The compute
+  # container binds only $SCRATCH_ROOT, so expose the asset root explicitly.
+  BENCH_EXTRA_BINDS: "${CB_LLM_DATA}:${CB_LLM_DATA}"
+  # NOTE: apptainer --nv does NOT mask devices -- the container sees all eight
+  # cards, and CUDA_VISIBLE_DEVICES is absolute (physical) indexing on BOTH
+  # sides. There is no renumbering. session.py:383 OVERWRITES
+  # CUDA_VISIBLE_DEVICES with BENCHMARK_TRAIN_GPUS for the finetune subprocess,
+  # so a BENCHMARK_TRAIN_GPUS of "0" sends training to PHYSICAL card 0 no matter
+  # what CUDA_VISIBLE_DEVICES says. Keep all three values IDENTICAL.
+  CUDA_VISIBLE_DEVICES: "5"
+  BENCHMARK_TRAIN_GPUS: "5"
+  BENCHMARK_EVAL_GPUS: "5"
+  # ---- swe eval pipeline (read by swe_evaluation.py; profile env is injected
+  # into os.environ before eval, so this is the one place they belong) ----------
+  # This box has a reachable docker daemon and NO apptainer-backend SWE-bench
+  # fork, so grading and rollout both run under docker. The two MUST agree --
+  # they pull the same per-instance images.
+  SWE_HARNESS_BACKEND: "docker"
+  SWE_AGENT_ENV_CLASS: "docker"
+  SWE_VLLM_BIN: ${CB_LLM_DATA}/venvs/vllm/bin/vllm
+  SWE_HARNESS_PYTHON: ${CB_LLM_DATA}/venvs/swe-tools/bin/python
+  SWE_AGENT_BIN: ${CB_LLM_DATA}/venvs/swe-tools/bin/mini-extra
+  # 2026-09-07: use our copy of the backticks config, which mounts
+  # str_replace_editor into the instance container. The pool is SWE-agent
+  # trajectories whose top action (55%) is that editor; without it the model
+  # falls back to nano/vim and burns the step budget. See the config's own note.
+  SWE_AGENT_CONFIG: ${DATA_AGENT_ROOT}/curation-bench/configs/swe/swebench_backticks_editor.yaml
+  # 7B bf16 is ~16 GiB of weights; 0.85 of an 80 GiB card is greedy on a box
+  # whose other seven cards run other people's jobs.
+  SWE_VLLM_GPU_MEM: "0.45"
+  # A rollout is ~50 turns of accumulating shell output; 16384 overflows mid-run
+  # and litellm raises ContextWindowExceededError, which the runner records as an
+  # EMPTY patch -- indistinguishable from a model that never edited anything.
+  SWE_VLLM_MAX_LEN: "32768"
+  # Both arms run their eval at the same time and swe_evaluation._serve_port()
+  # falls back to a single port (20000 + SLURM_JOB_ID%20000 = 20000 with no
+  # Slurm), so the two vLLM servers would collide. Pin one port per arm.
+  SWE_VLLM_PORT: "21005"
+  # Speedup (2026-09-05): parallelize the agentic eval across the 20 verified-mini
+  # instances instead of one-at-a-time. Independent instances -> resolve-rate
+  # unchanged; the box has 255 cores / 2TB RAM and the single vLLM server handles
+  # concurrent requests. AGENT_WORKERS = concurrent rollouts, HARNESS_WORKERS = concurrent grading.
+  SWE_AGENT_WORKERS: "4"
+  SWE_HARNESS_WORKERS: "4"
+  # swebench_backticks.yaml ships step_limit: 250, which cannot fit in a 32768
+  # window. Overflow -> ContextWindowExceededError -> EMPTY patch -> a 0.0 that
+  # looks like a model failure but is a config failure. Bound it.
+  SWE_AGENT_STEP_LIMIT: "40"
+  # ~/.cache is a SYMLINK to /ephemeral/cache on the 99%-full root disk. vLLM
+  # JIT-builds FlashInfer kernels on first start and dies with a bare "Ninja
+  # build failed" when it runs out of space there.
+  FLASHINFER_WORKSPACE_BASE: ${CB_LLM_DATA}/cache
+  VLLM_CACHE_ROOT: ${CB_LLM_DATA}/cache/vllm
+  TRITON_CACHE_DIR: ${CB_LLM_DATA}/cache/triton
+  TORCHINDUCTOR_CACHE_DIR: ${CB_LLM_DATA}/cache/inductor
+  # vLLM JIT-compiles the FlashInfer sampler on first start; its link step wants
+  # -lcudart and the pip CUDA wheels ship only libcudart.so.13 (no unversioned
+  # .so), so ld fails and the engine dies -- after minutes of nvcc, which reads
+  # as a hang. The PyTorch sampler is exact for this decoding setup.
+  VLLM_USE_FLASHINFER_SAMPLER: "0"

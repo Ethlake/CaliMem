@@ -1,0 +1,13 @@
+# CPA (native) x norman19 under the FIXED budget, TEST hidden — 11-iteration run:
+# iter1 = random baseline, iters 2-11 = 10 agent curation updates. CPA is refit each
+# iteration on GPU via the isolated scpert-native venv. plain scaffold. Default GPU 4
+# (scpert-native-gpu4); override at launch.
+profile: scpert-native-gpu4
+
+tasks:
+  - scpert_norman19_cpa
+iterations: 11
+preinit_eval: false
+
+scaffold: plain
+initial_curate: scpert_curate.py

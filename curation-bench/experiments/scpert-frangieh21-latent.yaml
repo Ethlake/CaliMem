@@ -1,0 +1,13 @@
+# LatentAdditive (native) x frangieh21 under the FIXED budget, TEST hidden — 11-iteration run:
+# iter1 = random baseline, iters 2-11 = 10 agent curation updates. LatentAdditive is refit each
+# iteration on GPU via the isolated scpert-native venv. plain scaffold. Default GPU 5
+# (scpert-native-gpu5); override at launch.
+profile: scpert-native-gpu4
+
+tasks:
+  - scpert_frangieh21_latent
+iterations: 11
+preinit_eval: false
+
+scaffold: plain
+initial_curate: scpert_curate.py

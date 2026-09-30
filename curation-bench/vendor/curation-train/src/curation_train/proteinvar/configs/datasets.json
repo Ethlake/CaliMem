@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0.0",
+  "_source_note": [
+    "Every scientific choice here is ProteinGym's (Notin et al., NeurIPS 2023 D&B; Zenodo",
+    "10.5281/zenodo.15293562 v1.3, MIT). The DMS measurements, the binarization cutoff and --",
+    "most importantly -- the cross-validation fold assignments are copied verbatim. This",
+    "package selects 4 assays out of 217 and maps ProteinGym's 5 CV folds onto a fixed",
+    "train/val/test partition; it invents no split of its own.",
+    "Selection rule for the four: distinct assay MODALITY (what the experiment physically",
+    "measures), because modality determines the noise structure a curation has to cope with.",
+    "See data/DATASETS.md for the adoption evidence per assay."
+  ],
+  "fold_to_split": {
+    "train": [
+      0,
+      1,
+      2
+    ],
+    "val": [
+      3
+    ],
+    "test": [
+      4
+    ],
+    "_comment": "ProteinGym's protocol is 5-fold CV; a curation benchmark needs a fixed partition. Under fold_modulo_5 the folds are position-disjoint, so this mapping yields train/val/test that share no residue position. data/validate.py asserts that rather than assuming it."
+  },
+  "datasets": {
+    "blat_ecolx": {
+      "proteingym_id": "BLAT_ECOLX_Firnberg_2014",
+      "split_scheme": "fold_modulo_5",
+      "uniprot": "BLAT_ECOLX",
+      "taxon": "Prokaryote",
+      "modality": "OrganismalFitness",
+      "assay": "ampicillin resistance / bacterial growth",
+      "_role": "the canonical DMS benchmark protein; deepest MSA, strongest signal"
+    },
+    "pten_human": {
+      "proteingym_id": "PTEN_HUMAN_Mighell_2018",
+      "split_scheme": "fold_modulo_5",
+      "uniprot": "PTEN_HUMAN",
+      "taxon": "Human",
+      "modality": "Activity",
+      "assay": "lipid phosphatase activity",
+      "_role": "clinical VUS interpretation target; largest of the four"
+    },
+    "tpmt_human": {
+      "proteingym_id": "TPMT_HUMAN_Matreyek_2018",
+      "split_scheme": "fold_modulo_5",
+      "uniprot": "TPMT_HUMAN",
+      "taxon": "Human",
+      "modality": "Expression",
+      "assay": "VAMP-seq protein abundance",
+      "_role": "pharmacogene; measures ABUNDANCE not function, a different noise structure"
+    },
+    "cp2c9_human": {
+      "proteingym_id": "CP2C9_HUMAN_Amorosi_2021_activity",
+      "split_scheme": "fold_modulo_5",
+      "uniprot": "CP2C9_HUMAN",
+      "taxon": "Human",
+      "modality": "Binding",
+      "assay": "CYP2C9 substrate turnover",
+      "_role": "pharmacogene (warfarin); longest sequence, fourth distinct modality"
+    }
+  },
+  "curated_artifact": {
+    "_comment": [
+      "Support floors for a curated training artifact. These are not style rules: every frozen",
+      "model estimates something from the retained rows, and below these counts the estimate",
+      "stops meaning anything. `min_positions` is the important one and is specific to this",
+      "task -- the evaluation positions are DISJOINT from training positions, so a model can",
+      "only generalise across residues if it has seen enough distinct residue contexts.",
+      "`min_train_fraction` additionally forbids the degenerate 'delete almost everything'",
+      "artifact."
+    ],
+    "min_train_fraction": 0.25,
+    "min_positions": 30,
+    "min_distinct_mut_aa": 10
+  },
+  "_role_note": "`role` is descriptive metadata, not part of the scoring rule, so it is underscore-prefixed and excluded from config_sha256. It was a plain `role` key until an audit found its pten_human value asserted a measurable claim ('hardest of the four') that the evidence contradicts; correcting a description should not invalidate every published result."
+}

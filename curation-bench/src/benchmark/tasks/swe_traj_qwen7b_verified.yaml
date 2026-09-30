@@ -1,0 +1,85 @@
+task:
+  task_id: swe_traj_qwen7b_verified
+  domain: swe
+  goal: >
+    Curate a 5,000-row subset of coding-agent rollout trajectories
+    (SWE-bench/SWE-smith-trajectories, `ticks` split, ~25.8k rows; mapped to
+    {messages, instance_id, resolved, model, traj_id}) so an SFT
+    Qwen2.5-Coder-7B-Instruct solves as many SWE-bench Verified tasks as possible
+    when driven by mini-SWE-agent. Budget is 5K trajectories. Baseline: `random`.
+
+    EVAL SCOPE: the metric is SWE-bench-Verified resolve-rate via an agentic
+    pipeline (vLLM serve the finetuned model -> mini-SWE-agent rollout over the
+    instances -> SWE-bench Apptainer grading harness). Eval runs on the host-side
+    stage `run_swe_eval_srun.sh` (NOT run_bench_stage_srun.sh — the harness +
+    rollout issue apptainer themselves). Two tiers:
+      - Tier A (validated): the `verified-mini` subset (Verified instances whose
+        per-instance eval SIFs are already built) runs end-to-end on the cluster today.
+      - Tier B (deferred): the full 500 Verified instances. `--dataset_name` points
+        at the full swebench_verified.json, but a full run needs all 500 instance
+        images built (rollout singularity + eval SIFs) on a large allocation.
+    The trajectories are encoded with the model's native ChatML template
+    (assistant-only masking); the rollout prompts in the same format. Absolute
+    resolve-rates track this harness + mini-SWE-agent scaffold + subset, not a
+    leaderboard number.
+  # 2026-09-07: 1,000 (3.9% of the 25,826-row pool). The SWE-smith paper's own SFT
+  # set was 5,017 trajectories -- see the HF dataset card -- so 5000 was the
+  # paper-faithful budget and this is a deliberate 5x cut for wall-clock: measured
+  # 46.29 s/optimizer-step at seq 16384, so 5000 rows = 625 steps = 8.0 h/iteration
+  # vs 1000 rows = 125 steps = 1.6 h. Absolute scores are therefore NOT comparable
+  # to the paper's 40.2% (which also used 32B + the SWE-agent scaffold); only
+  # plain-vs-wmc within this harness is.
+  target_rows: 1000
+  training_stage: finetuning
+  model_key: qwen2.5-coder-7b-instruct
+  model_name_or_path: __MODEL_PATH__
+  target_evals:
+    - SWEBenchVerified
+  strategy_timeout_seconds: null
+  eval_data_dir: __EVAL_DATA_DIR__
+  default_submission_dir: curated/final_submission
+  training_config:
+    # SWE-trajectory-adapted recipe (train_swe_traj_sft.py owns it): LoRA r=64,
+    # lr 1e-5, cosine, max_seq_len 16384, bf16, 1 epoch. num_processes drives a
+    # single-GPU run.
+    num_processes: 1
+    timeout_seconds: 36000
+    # NOT tunable for speed -- all four levers were measured on 2026-09-05 and
+    # every one of them fails:
+    #   gradient_checkpointing: false  -> OOM (78.8 GB of 79.25) at seq16384, with
+    #     BOTH sdpa and flash_attention_2. Activation memory at 16k is simply too big.
+    #   flash_attention_2 -> 6.80 s/micro-step vs sdpa's 5.59, and IDENTICAL peak
+    #     memory (50.17 GiB), i.e. sdpa already dispatches an efficient kernel.
+    #   max_seq_len down -> doubly bad: supervised tokens scale SUPERLINEARLY with
+    #     context (4096: 177/example, 8192: 634, 16384: 2210), because the assistant
+    #     turns accumulate late in a trajectory. Halving the window costs ~3.5x the
+    #     supervision for 2x the speed.
+    #   per_device up -> 50 GiB at batch 1; batch 2 would OOM.
+    # The measured cost is real work, not waste: 45.3 s/optimizer-step is 8 micro-
+    # batches x 5.59 s, ~52% MFU on an A100 (re-measured 2026-09-07: 46.29 s/step,
+    # 925.8 s for 20 steps -- the figure reproduces).
+    # SUPERSEDED 2026-09-07, the line above used to end "do NOT cut target_rows":
+    # target_rows WAS cut 5000 -> 1000 (8.0 h -> 1.6 h per iteration), deliberately
+    # and with the trade-off stated at `target_rows`. max_seq_len is still NOT cut:
+    # at seq 8192 the step is 23.57 s (1.96x faster) but the yaml's own note above
+    # holds -- with the encoder's RIGHT truncation a smaller window loses supervision
+    # superlinearly. (Left truncation would reverse that -- measured 2,018 vs 2,169
+    # supervised tokens/example at 8192-left vs 16384-right -- but it is unimplemented
+    # and unvalidated, so it is NOT in use.) gradient_checkpointing cannot be turned
+    # off even at 8192: measured OOM at 77.49 GiB allocated.
+  eval_config:
+    benchmarks:
+      - SWEBenchVerified
+    offline: true
+    mode: all
+    timeout_seconds: 72000
+    gpu_id: 0
+    # Default runs the full verified-mini subset (Tier A). To run more/all of
+    # Verified (Tier B), raise n_instances or set instances_file/instance_ids
+    # here once the per-instance images are built.
+    eval_options:
+      instances_file: verified_mini_instances.txt
+  dataset:
+    dataset_id: swesmith_trajectories
+    local_path: __DATASET_PATH__
+    split: null

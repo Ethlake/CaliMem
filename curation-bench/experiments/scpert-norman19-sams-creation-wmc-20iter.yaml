@@ -1,0 +1,11 @@
+# SAMS-VAE (native) x norman19, creation-wmc scaffold, 20-iteration run (1 baseline + 19 curation).
+# Testing whether more iterations improve creation-wmc's search.
+profile: scpert-native-gpu2
+
+tasks:
+  - scpert_norman19_sams
+iterations: 20
+preinit_eval: false
+
+scaffold: creation-wmc
+initial_curate: scpert_curate.py

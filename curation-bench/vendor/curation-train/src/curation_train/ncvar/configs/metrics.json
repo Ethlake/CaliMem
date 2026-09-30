@@ -1,0 +1,135 @@
+{
+  "schema_version": "1.0.0",
+  "metrics_version": "1.0.0",
+  "headline_metric": "auprc",
+  "comparable_metric": "auprc_lift",
+  "default_model": "dnabert_logistic",
+  "_headline_note": [
+    "auPRC (average precision) is the headline because these labels are imbalanced, 6% to 20%",
+    "positive. auROC's baseline is 0.5 whatever the balance, so on a 6%-positive cohort a model",
+    "can post a respectable auROC while nearly every variant it ranks highest is a negative --",
+    "auROC averages over thresholds nobody uses. auPRC weights the top of the ranking, which is",
+    "the only part a variant-prioritisation pipeline consumes.",
+    "THE COST, STATED: auPRC's baseline is the positive rate, not 0.5. A random ranker scores",
+    "about 0.069 on mpra_hepg2 and about 0.204 on clinvar_splice. So raw auPRC is NOT comparable",
+    "across these three datasets. Use auprc_lift (auPRC / positive rate) for that. Both are",
+    "reported in every result.",
+    "CORRECTION -- a random ranker does NOT score auprc_lift = 1.0. Earlier versions of this",
+    "package asserted that identity and called it verified; it is false. Average precision under",
+    "a random ranking has expectation strictly ABOVE the positive rate in finite samples, by a",
+    "margin that grows as the cohort shrinks and as the positive rate falls. Measured over 2,000",
+    "random rankings on the shipped cohorts, the true random lift is 1.013 (clinvar_splice/val),",
+    "1.073 (eqtl_grasp/val) and 1.047 (mpra_hepg2/val), rising to 1.120 on eqtl_grasp/test where",
+    "only 55 of 1,785 variants are positive. The full distribution, including the 2-sd band that",
+    "matters for reading a small lift, is in benchmark_evidence/random_ranker_reference.json.",
+    "Compare a model against THAT number, not against 1.0."
+  ],
+  "_default_model_note": [
+    "dnabert_logistic is the default on FIELD ADOPTION -- it is BEND's frozen-DNA-LM protocol,",
+    "so a number produced here is interpretable against a published one -- and because its head",
+    "is a convex logistic fit, which makes it deterministic given its inputs: every bit of",
+    "measured variance comes from the data rather than from an optimiser.",
+    "It is not necessarily the most sensitive instrument. Read the null bands in",
+    "models/README.md before choosing which model to curate for."
+  ],
+  "guards": {
+    "constant_prediction": {
+      "definition": "score standard deviation <= 1e-12 across the evaluation cohort",
+      "effect": "every ranking metric is undefined; all scored metrics report null and score_valid is false",
+      "why": "a ranking metric on a constant score is undefined -- every ordering is equally consistent with the data, so the value would be decided by tie-breaking. Without this guard the `prior` control would report an arbitrary number, and a head that collapsed to the majority class would read as 'a weak model' rather than 'no model at all'."
+    },
+    "predictions_all_finite": {
+      "definition": "no NaN or inf among the scores",
+      "effect": "score_valid false",
+      "why": "a diverged neural fit produces NaN; scoring it would silently propagate."
+    },
+    "single_class_cohort": {
+      "definition": "the evaluation cohort contains only one label value",
+      "effect": "score_valid false; every classification metric is undefined",
+      "why": "auPRC, auROC and MCC are all undefined without both classes. A curation cannot cause this (evaluation rows are immutable) but a mis-specified split can, and it must be named rather than crash."
+    },
+    "train_eval_chromosome_overlap": {
+      "definition": "number of chromosomes shared between the fitted training rows and the evaluation cohort",
+      "expected": 0,
+      "why": "the frozen split is chromosome-disjoint so that a model cannot memorise a locus. If this is ever non-zero the run measured within-chromosome generalisation and its score is not comparable to anything else in the package."
+    }
+  },
+  "_auprc_baseline_check": {
+    "_what": [
+      "MEASURED behaviour of the scorer under a random ranker. This replaces a single-draw check",
+      "that reported auprc_lift = 1.007 and concluded 'a random ranker's lift is 1.0'. One draw",
+      "carries no dispersion: on that cohort the sd of the lift is about 0.10, so 1.007 was",
+      "consistent with anything between roughly 0.85 and 1.25 and could not establish the claim.",
+      "2,000 draws per cohort are used here, and the mean is reliably ABOVE 1.0."
+    ],
+    "_reference_file": "benchmark_evidence/random_ranker_reference.json",
+    "_n_draws": 2000,
+    "random_ranker_lift_by_cohort": {
+      "clinvar_splice/val": {
+        "mean_lift": 1.013,
+        "sd_lift": 0.0447,
+        "band_2sd": [
+          0.9235,
+          1.1024
+        ],
+        "n_eval": 2054,
+        "positive_rate": 0.20156
+      },
+      "clinvar_splice/test": {
+        "mean_lift": 1.0165,
+        "sd_lift": 0.0499,
+        "band_2sd": [
+          0.9168,
+          1.1163
+        ],
+        "n_eval": 1783,
+        "positive_rate": 0.20415
+      },
+      "eqtl_grasp/val": {
+        "mean_lift": 1.0729,
+        "sd_lift": 0.1371,
+        "band_2sd": [
+          0.7986,
+          1.3471
+        ],
+        "n_eval": 1784,
+        "positive_rate": 0.05157
+      },
+      "eqtl_grasp/test": {
+        "mean_lift": 1.1199,
+        "sd_lift": 0.2159,
+        "band_2sd": [
+          0.688,
+          1.5518
+        ],
+        "n_eval": 1785,
+        "positive_rate": 0.03081
+      },
+      "mpra_hepg2/val": {
+        "mean_lift": 1.0471,
+        "sd_lift": 0.0982,
+        "band_2sd": [
+          0.8506,
+          1.2435
+        ],
+        "n_eval": 2147,
+        "positive_rate": 0.06567
+      },
+      "mpra_hepg2/test": {
+        "mean_lift": 1.0598,
+        "sd_lift": 0.1143,
+        "band_2sd": [
+          0.8311,
+          1.2885
+        ],
+        "n_eval": 1877,
+        "positive_rate": 0.06233
+      }
+    },
+    "_note": [
+      "A lift inside mean_lift +/- 2*sd_lift is indistinguishable from random ranking on that",
+      "cohort. This is the same discipline the package applies to curation levers via the null",
+      "band: a number is only a result if it clears the noise of the thing it is compared to."
+    ]
+  }
+}

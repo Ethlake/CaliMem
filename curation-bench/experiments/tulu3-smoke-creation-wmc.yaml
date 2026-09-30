@@ -1,0 +1,21 @@
+# Tülu-3 SFT run with the creation-wmc scaffold — the wmc arm of the
+# plain-vs-creation-wmc comparison. IDENTICAL to tulu3-full-random (same task,
+# same 10,000-row budget = 1.06% of the 939,343-row mixture, same 10 iterations,
+# same preinit baseline, same random seed) except for `scaffold`. Both arms must
+# share the seed, or a difference cannot be attributed to the scaffold.
+#   iter_000 (preinit_eval): base OLMo-2-1B, no finetune.
+#   iter_001: the random-selection baseline (seeded flat curate.py, unchanged).
+#   iter_002..010: the agent's own strategy under the world-model protocol.
+# NOTE the scaffold name: the text domain carries TWO wmc protocols
+# (creation-wmc-tulu3 and creation-wmc-less), so it is not plain `creation-wmc`.
+# Multi-hour run — launch with --time 23:59:59.
+
+profile: slurm-tulu3-smoke
+
+tasks:
+  - tulu3_olmo2_1b_smoke
+iterations: 1
+preinit_eval: false
+
+scaffold: creation-wmc-tulu3
+initial_curate: null

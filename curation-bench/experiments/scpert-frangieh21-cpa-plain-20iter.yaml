@@ -1,0 +1,11 @@
+# CPA (native) x frangieh21, plain scaffold, 20-iteration run.
+# Plain baseline for the 20-iter comparison.
+profile: scpert-native-gpu1
+
+tasks:
+  - scpert_frangieh21_cpa
+iterations: 20
+preinit_eval: false
+
+scaffold: plain
+initial_curate: scpert_curate.py

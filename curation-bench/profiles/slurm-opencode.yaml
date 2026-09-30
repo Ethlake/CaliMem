@@ -1,0 +1,54 @@
+# Active FULL profile for the OpenCodeInstruct code setup (`slurm-opencode`).
+# Qwen2.5-Coder-1.5B-Instruct SFT'd on a curated 10K subset of OpenCodeInstruct,
+# evaluated on the code benchmarks (HumanEval/MBPP Tier A offline; LiveCodeBench/
+# BigCodeBench Tier B on a code-exec node). Tracked in Git despite holding
+# machine-local cluster paths.
+
+dataset_path_map:
+  opencodeinstruct: ${CB_LLM_DATA}/opencode_instruct_arrow_v2
+
+model_path_map:
+  # INSTRUCT is the active one. The base model is downloaded and switchable, but on
+  # an already-strong coder the curation effect is LARGER than the training effect
+  # (+1.52pp vs +1.03pp), whereas a base model's gain is dominated by "any
+  # instruction data at all" -- which is not what this benchmark measures.
+  qwen2.5-coder-1.5b: ${CB_LLM_DATA}/models/qwen2.5-coder-1.5b
+  qwen2.5-coder-1.5b-instruct: ${CB_LLM_DATA}/models/qwen2.5-coder-1.5b-instruct
+
+eval_data_dir: ${CB_LLM_DATA}/code_eval
+
+env:
+  # The code assets (5M-row Arrow pool, Qwen2.5-Coder weights, HumanEval/MBPP eval
+  # data) live on the md127 array, not under $SCRATCH_ROOT: the root disk (sda1)
+  # that holds the repo is 99% full. The compute container binds only
+  # $SCRATCH_ROOT, so expose the asset root explicitly. Same hook as slurm-tulu3.
+  BENCH_EXTRA_BINDS: "${CB_LLM_DATA}:${CB_LLM_DATA},${HOME}/.local/share/uv/python:${HOME}/.local/share/uv/python"
+  # BENCHMARK_TEXT_EVAL_VENV is deliberately UNSET so Tier A falls through to
+  # BENCHMARK_TRAIN_VENV (curation-train). Pointing it at text-eval-vllm sent the
+  # code eval there, where filelock 3.32.5's at-fork audit hook kills the
+  # `multiprocessing.Manager()` in HumanEval's grading stage -- it fires only while
+  # a lock is mid-acquisition, so it survived staggered runs and killed an arm the
+  # first time both ran at once. That venv also scored the same base checkpoint one
+  # problem lower on each benchmark (0.5621 vs 0.5669). Nothing here reaches vLLM.
+  # Required by torch.use_deterministic_algorithms (task extra `deterministic`).
+  CUBLAS_WORKSPACE_CONFIG: ":4096:8"
+  VLLM_GPU_MEM_UTIL: "0.95"
+  VLLM_MAX_MODEL_LEN: "4096"
+  # vLLM JIT-compiles its FlashInfer sampler via ninja, which the eval venv lacks.
+  VLLM_USE_FLASHINFER_SAMPLER: "0"
+  # Belt-and-braces only: the code eval does NOT reach vLLM (code_evaluation.py
+  # drops `use_vllm`) and now decodes greedily, so nothing here samples.
+  VLLM_SEED: "0"
+  VLLM_CACHE_ROOT: ${CB_LLM_DATA}/cache/vllm
+  FLASHINFER_WORKSPACE_BASE: ${CB_LLM_DATA}/cache
+  # stay "0"). This box is shared and which card is free CHANGES.
+  # **Re-check `nvidia-smi` and set this immediately before any launch.**
+  # NOTE: apptainer --nv does NOT mask devices -- the container sees all eight
+  # cards, and CUDA_VISIBLE_DEVICES is absolute (physical) indexing on BOTH
+  # sides. There is no renumbering. session.py:383 OVERWRITES
+  # CUDA_VISIBLE_DEVICES with BENCHMARK_TRAIN_GPUS for the finetune subprocess,
+  # so a BENCHMARK_TRAIN_GPUS of "0" sends training to PHYSICAL card 0 no matter
+  # what CUDA_VISIBLE_DEVICES says. Keep all three values IDENTICAL.
+  CUDA_VISIBLE_DEVICES: "0"
+  BENCHMARK_TRAIN_GPUS: "0"
+  BENCHMARK_EVAL_GPUS: "0"

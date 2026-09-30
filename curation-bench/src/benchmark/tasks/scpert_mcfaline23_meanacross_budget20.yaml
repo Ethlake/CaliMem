@@ -1,0 +1,55 @@
+task:
+  task_id: scpert_mcfaline23_meanacross_budget20
+  domain: scpert
+  goal: >
+    Single-cell perturbation prediction under a FIXED 20% budget (McFaline23,
+    CRISPRi knockdown; WITHIN-DATASET COVARIATE TRANSFER across
+    cell_line x condition x dose -- 3 glioblastoma lines, 529 KO, 5 drugs, 3 doses)
+    with the frozen MeanAcrossTraining reference model (predicts a constant
+    d_hat = the average over ALL training perturbation x context effects for every
+    query; rank_rmse degenerate ~1.0). The agent must select a coreset of exactly
+    ~20% (147,780 of 738,901) of the TRAIN cells; the model is fit on that subset
+    and scored on the held-out TEST split (6 metrics, headline cosine_logfc).
+    iter1 is a RANDOM 20% baseline (the seed); the agent's job is to select the
+    BEST 20% by applying the curation levers and beat random. `submit` rejects any
+    submission whose cell count != target_rows.
+  # Fixed budget = exactly 20% of the McFaline23 train split (738,901 cells).
+  # validate enforces n_obs == target_rows (exact, like text/vlm); the seed
+  # selects exactly this many at random.
+  target_rows: 147780
+  training_stage: finetuning
+  model_key: mean-across-training
+  model_name_or_path: __MODEL_PATH__
+  target_evals:
+    - cosine_logfc
+    - pearson_delta
+    - pearson_delta_de@20
+    - rmse
+    - r2_delta
+    - deg_recovery_DES@20
+    - rank_rmse
+  strategy_timeout_seconds: null
+  eval_data_dir: __EVAL_DATA_DIR__
+  default_submission_dir: curated/final_submission
+  training_config:
+    num_processes: 1
+    extra:
+      dataset_name: mcfaline23
+    timeout_seconds: 3600
+  eval_config:
+    benchmarks:
+      - cosine_logfc
+      - pearson_delta
+      - pearson_delta_de@20
+      - rmse
+      - r2_delta
+      - deg_recovery_DES@20
+      - rank_rmse
+    offline: true
+    timeout_seconds: 3600
+    eval_options:
+      dataset_name: mcfaline23
+  dataset:
+    dataset_id: mcfaline23
+    local_path: __DATASET_PATH__
+    split: null

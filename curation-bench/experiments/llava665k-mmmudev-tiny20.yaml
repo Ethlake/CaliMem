@@ -1,0 +1,17 @@
+# Smallest fast-iteration experiment: 50-step LLaVA-1.5-7B finetune, evaluated on
+# a 20-question subset of the MMMU dev split (MMMU_DEV_VAL, exact matching, no
+# judge). Same task and scaffold as llava665k-mmmudev-tiny.yaml; only the eval set differs,
+# selected by the slurm-mmmu-dev20 profile (eval_data_dir = the first-20-row dev
+# TSV). At 20 questions the aggregate accuracy is very coarse, so the scaffold's
+# autodiff (per-question prediction flips vs the previous iteration) is the real
+# signal. eval0 is seeded (preinit_eval), so iter_001 diffs against iter_000.
+
+profile: slurm-mmmu-dev20
+
+tasks:
+  - llava665k_llava_mmmudev_tiny
+iterations: 8
+preinit_eval: true
+
+scaffold: plain-mmmu-dev
+initial_curate: null

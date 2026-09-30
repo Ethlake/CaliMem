@@ -1,0 +1,93 @@
+{
+  "schema_version": "1.0.0",
+  "contract": "binary classification: fit(curated train variants, their labels) -> predict_proba(held-out variants)",
+  "_roster_note": [
+    "Five frozen baselines: one control, one confounder probe, one composition baseline, two",
+    "neural. Selection rule is FIELD ADOPTION: seq_cnn is the DeepSEA/Basset convolutional",
+    "classifier for exactly this input; dnabert_logistic is BEND's frozen-DNA-LM protocol on a",
+    "model BEND compares; kmer_logistic is the gkm-SVM family reduced to its simplest form.",
+    "gc_logistic is the exception and is not a competitor -- see _why_gc_logistic.",
+    "See models/__init__.py PROVENANCE."
+  ],
+  "_why_gc_logistic": [
+    "The scorecard's central hazard for this task: 'Positive/negative matching is make-or-break --",
+    "decoys must be matched on MAF, LD, distance-to-TSS, and GC or the classifier learns",
+    "confounders.' A model that sees ONLY the GC fraction of the window turns that warning into a",
+    "number: how much of a dataset is reachable through one confounder, and therefore how much of",
+    "a richer model's score might be that same shortcut rather than biology.",
+    "MEASURED LIMIT, stated because it was assumed wrongly first: this is a DATASET diagnostic,",
+    "not a curation-sensitive one. With a single feature the score is a monotone function of GC,",
+    "so every ranking metric depends only on the SIGN of the fitted coefficient. Across five",
+    "extreme curations of clinvar_splice -- full train, a random half, a 66.7%-positive set, and",
+    "the low-GC and high-GC halves -- it took exactly TWO distinct auPRC values (0.265043 with a",
+    "negative coefficient, 0.169756 when the high-GC-only curation flipped it positive).",
+    "It is listed in models.DIAGNOSTIC and its runs are marked benchmark_comparable=false."
+  ],
+  "_why_not_enformer_borzoi_cadd": [
+    "All three are named in the scorecard and none is shipped. Enformer and Borzoi are TRACK",
+    "models: they predict thousands of epigenomic tracks from sequence and variant effect is a",
+    "ref/alt delta across those tracks. Shipping one would place multiple gigabytes of frozen",
+    "predictor upstream of the only component a curation can move, so most of the scored path",
+    "would sit outside the benchmark. CADD is trained on a proxy label (derived vs simulated",
+    "variants) whose relationship to clinical, eQTL and reporter labels is precisely the",
+    "circularity this task is meant to expose. A frozen-embedding probe keeps the whole scored",
+    "path inside the package."
+  ],
+  "common": {
+    "random_seed": 0,
+    "_parameter_provenance": "random_seed=0 is THE frozen seed and is part of the recipe. It seeds the model only -- the scorer is deterministic and has no seed of its own, so a reseed cannot reach the evaluation side.",
+    "_seed_is_not_free": "A reseed CAN move the headline on the SGD-trained model. The runner treats any non-default seed the way it treats --device cuda: the run is recorded and marked benchmark_comparable=false, so a seed-swept number cannot be pooled with the frozen recipe. Measured seed bands are in models/README.md."
+  },
+  "prior": {
+    "description": "Training positive-rate constant; the non-informative control",
+    "reimplements": "class-prior baseline",
+    "adoption": "the floor every real model must beat",
+    "_parameter_provenance": "NO FREE PARAMETERS."
+  },
+  "gc_logistic": {
+    "description": "Logistic regression on window GC fraction ALONE; a confounder probe",
+    "reimplements": "not a published method -- an instrument for the scorecard's decoy-matching hazard",
+    "adoption": "diagnostic; not a curation target",
+    "C": 1.0,
+    "_parameter_provenance": "C=1.0 is scikit-learn's LogisticRegression default, untuned. Tuning a one-feature model would be meaningless. The single feature is the GC fraction of the 501 bp window, computed at build time and shipped in the data so it cannot drift from the sequence."
+  },
+  "kmer_logistic": {
+    "description": "Logistic regression on canonical 4-mer frequencies of the window",
+    "reimplements": "k-mer composition + linear classifier -- the gkm-SVM family (Ghandi et al., PLoS Comput Biol 10:e1003711, 2014) in its simplest form",
+    "adoption": "the standard non-neural comparator for regulatory sequence classification",
+    "k": 4,
+    "C": 1.0,
+    "_parameter_provenance": "C=1.0 is scikit-learn's default, untuned. k=4 is chosen on estimability, not on score: collapsing reverse complements gives 136 features at k=4 against 2,080 at k=6, and these datasets supply about 11,000 training rows. k=6 would put the model in a regime where the coefficient count is a fifth of the sample size. Counts are normalised to frequencies within each window so window length cannot leak in.",
+    "_design_note": "Composition only -- no position, no allele identity. That is what makes it the right rung above gc_logistic: it asks how much of a dataset is explained by what bases are present rather than where they are."
+  },
+  "seq_cnn": {
+    "description": "1D CNN over the one-hot 501 bp window, trained from scratch",
+    "reimplements": "the convolutional regulatory-sequence classifier of DeepSEA (Zhou & Troyanskaya, Nature Methods 12:931-934, 2015) and Basset (Kelley et al., Genome Research 26:990-999, 2016)",
+    "adoption": "the architecture that established sequence-based non-coding variant scoring",
+    "channels": 128,
+    "kernel_size": 11,
+    "n_blocks": 3,
+    "pool": 4,
+    "epochs": 40,
+    "batch_size": 64,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "device": "cpu",
+    "_parameter_provenance": "DeepSEA and Basset are stacks of wide convolutions with max-pooling and a linear head; this is that shape at the scale these datasets support (about 11,000 training windows). kernel_size=11 is in the 8-19 range those papers use for the first layer, which is set by transcription-factor motif width rather than by tuning. 3 blocks with pool=4 reduce 501 bp to ~7 positions before global pooling. AdamW at 1e-3 with weight decay 1e-4 is the standard setting for a model of this size; none of it was tuned per dataset, which is the property that matters for a frozen recipe.",
+    "_imbalance_note": "The loss is positive-weighted by (negatives/positives) computed on the TRAINING labels only. Without it, on a 7%-positive dataset the optimiser's cheapest move is to predict the majority class everywhere, which the scorer would then report as a constant score with no rank order. GroupNorm(1,C) is used rather than BatchNorm so the result cannot depend on minibatch composition."
+  },
+  "dnabert_logistic": {
+    "description": "Logistic head on frozen DNABERT-6 mean-pooled embeddings",
+    "reimplements": "frozen DNA language model + linear head -- Ji et al., DNABERT, Bioinformatics 37:2112-2120, 2021; protocol from Marin et al., BEND, 2023",
+    "adoption": "BEND's supervised protocol for comparing DNA language models, on a model BEND compares",
+    "checkpoint": "zhihan1996/DNA_bert_6",
+    "checkpoint_revision": "c56e67ea5827e0ddc67ef059addcf71569b1216e",
+    "C": 1.0,
+    "class_weight": "balanced",
+    "embed_batch_size": 16,
+    "device": "cpu",
+    "_parameter_provenance": "C=1.0 is scikit-learn's default, untuned. class_weight='balanced' is set for the same reason seq_cnn carries a positive weight: on a 6-7% positive label an unweighted logistic head puts almost all its mass on the majority class. The checkpoint is FROZEN and never fine-tuned, so a curation moves the head and nothing else.",
+    "_checkpoint_note": "DNABERT-6 tokenises OVERLAPPING 6-mers, so the 501 bp window becomes 496 tokens and fits inside the model's 512-position limit without truncation. That is what fixed the window at 501 bp. A bare Hugging Face repo id is a moving reference, so the commit is pinned; it is part of the embedding cache key and is recorded in every result as checkpoint_revision_used.",
+    "_why_not_nucleotide_transformer": "Nucleotide Transformer is named in the scorecard and was the first choice. It is NOT shipped, for two measured reasons: its bundled modelling code fails to import on transformers 5.x (ImportError on find_pruneable_heads_and_indices), and its v2 checkpoints use a gated FFN whose intermediate width is twice what the stock ESM implementation builds (4096 against 2048), so the weights cannot be loaded by the stock code either. Shipping it would require either pinning transformers 4.32 or executing downloaded model code inside this package. DNABERT-6 is a plain BERT that loads with stock transformers and is in the same benchmark's roster."
+  }
+}

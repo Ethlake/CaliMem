@@ -1,0 +1,15 @@
+# Text-domain (LESS-style) end-to-end smoke. One curation iteration: the agent
+# curates 16 rows from the LESS mixture, the harness LoRA-SFTs Llama-2-7B (4
+# steps), and evaluates a capped MMLU via the vendored open-instruct harness.
+# Validates the text domain's curate -> submit -> finetune -> eval loop on the
+# real cluster path. Smoke launches use --time 1:59:59.
+
+profile: slurm-less-smoke
+
+tasks:
+  - lessmix_llama2_mmlu_smoke
+iterations: 1
+preinit_eval: false
+
+scaffold: plain
+initial_curate: null

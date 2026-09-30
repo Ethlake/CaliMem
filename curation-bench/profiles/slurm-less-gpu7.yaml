@@ -1,0 +1,76 @@
+# LESS text setup pinned to GPU 7 (`slurm-less-gpu7`).
+# Copy of slurm-less with CUDA_VISIBLE_DEVICES=7 and VLLM_GPU_MEM_UTIL=0.95
+# (GPUs 6/7 are dedicated to this plain-vs-wmc run, so vLLM may take most of
+# the card). One of the paired arms; the other is slurm-less-gpu6.
+# LESS-style instruction tuning: Llama-2-7B base LoRA-SFT'd on a curated subset
+# of the FULL LESS 4-source mixture (270,679 rows), evaluated on MMLU + BBH via
+# the vendored open-instruct harness. TydiQA is omitted by the task; its data is
+# provisioned anyway (see eval_data_dir note below).
+#
+# Assets live on the md127 array (/data), NOT under $SCRATCH_ROOT: the root disk
+# (sda1) that holds the repo is 99% full with ~2.7G free and Llama-2-7B alone is
+# 13.5G. The compute-stage container binds only $SCRATCH_ROOT, so the asset root
+# is exposed explicitly via BENCH_EXTRA_BINDS below -- without that forward the
+# model directory is invisible inside the container and `transformers` reads the
+# local path as a Hub repo id (HFValidationError).
+# Tracked in Git despite machine-local paths.
+
+dataset_path_map:
+  # 270,679 rows = flan_v2 100,000 + cot 100,000 + dolly 15,011 + oasst1 55,668.
+  # Built by scripts/prepare_lessmix_arrow.py from princeton-nlp/less_data
+  # (data/train/processed/*), the LESS authors' own processed jsonl.
+  lessmix: ${CB_LLM_DATA}/lessmix_arrow
+
+model_path_map:
+  # meta-llama/Llama-2-7b-hf, safetensors only (the .bin shards are duplicates).
+  llama-2-7b: ${CB_LLM_DATA}/models/llama-2-7b
+
+# Text eval data root (open-instruct/LESS format: mmlu/bbh/tydiqa). Shared with
+# the Tulu-3 setup, which symlinks its mmlu/ and bbh/ here. Carries the
+# pre-cached `exact_match` metric under .hf_evaluate_modules, which BBH needs
+# offline (tools/text_evaluation pins HF_MODULES_CACHE to that path).
+eval_data_dir: ${CB_LLM_DATA}/less_eval
+
+env:
+  # Second spec: the text-eval-vllm venv's interpreter is a symlink into the host
+  # uv python store; the stage container uses a custom --home, hiding /home, so without
+  # binding this the venv python dangles and _eval_python() falls back to the (no-vllm)
+  # train venv. Bind the uv python dir so it resolves. (matches slurm-tulu3.)
+  BENCH_EXTRA_BINDS: "${CB_LLM_DATA}:${CB_LLM_DATA},${HOME}/.local/share/uv/python:${HOME}/.local/share/uv/python"
+  # Text eval runs from its OWN venv (vllm 0.28 + torch 2.13), separate from the
+  # training venv (torch 2.6) which vllm would force-upgrade and break.
+  # `_eval_python()` in tools/text_evaluation prefers this over BENCHMARK_TRAIN_VENV.
+  # Only the eval subprocess uses it; training is untouched.
+  BENCHMARK_TEXT_EVAL_VENV: ${CB_LLM_DATA}/venvs/text-eval-vllm
+  # vLLM claims 90% of the visible card by default. This box is shared, so cap it.
+  # Read by the local patch in vendor/open-instruct-eval/eval/bbh/run_eval.py;
+  # unset = upstream default.
+  VLLM_GPU_MEM_UTIL: "0.95"
+  VLLM_MAX_MODEL_LEN: "4096"
+  # vLLM JIT-compiles its FlashInfer sampler on first start via ninja, which the eval
+  # venv lacks -> engine core dies with FileNotFoundError: 'ninja'. Use vLLM's native
+  # sampler (identical for the greedy temperature=0 decoding BBH uses). Keep vLLM's
+  # compile/workspace caches off the near-full root disk. (matches slurm-tulu3.)
+  VLLM_USE_FLASHINFER_SAMPLER: "0"
+  # Batch-invariant kernels (vLLM 0.28, recognised in envs.py). BBH here runs
+  # under vLLM and its batch-scheduling nondeterminism was MEASURED at 1.11pp
+  # run-to-run on identical weights (2026-09-05: two trainings proven equivalent
+  # to one bf16 ULP still scored BBH 0.4231 vs 0.4120), which is ~0.55pp on the
+  # MMLU+BBH composite -- large enough to swallow a real plain-vs-wmc effect.
+  # Costs some eval throughput. Both LESS arms set it, so the pair stays clean.
+  VLLM_BATCH_INVARIANT: "1"
+  VLLM_CACHE_ROOT: ${CB_LLM_DATA}/cache/vllm
+  FLASHINFER_WORKSPACE_BASE: ${CB_LLM_DATA}/cache
+  # Host GPU index. This box is shared and which card is free CHANGES:
+  # card 0 holds someone else's 68G, cards 1-2 hold the two Tulu-3 arms,
+  # cards 4-7 hold other people's vLLM. **Re-check `nvidia-smi` and set this
+  # immediately before any launch.**
+  # NOTE: apptainer --nv does NOT mask devices -- the container sees all eight
+  # cards, and CUDA_VISIBLE_DEVICES is absolute (physical) indexing on BOTH
+  # sides. There is no renumbering. session.py:383 OVERWRITES
+  # CUDA_VISIBLE_DEVICES with BENCHMARK_TRAIN_GPUS for the finetune subprocess,
+  # so a BENCHMARK_TRAIN_GPUS of "0" sends training to PHYSICAL card 0 no matter
+  # what CUDA_VISIBLE_DEVICES says. Keep all three values IDENTICAL.
+  CUDA_VISIBLE_DEVICES: "7"
+  BENCHMARK_TRAIN_GPUS: "7"
+  BENCHMARK_EVAL_GPUS: "7"

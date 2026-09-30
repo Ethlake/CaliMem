@@ -1,0 +1,13 @@
+# mean-across-training under the FIXED 80% budget (Frangieh21, covariate
+# transfer, 121,184 cells, TEST hidden), PLAIN scaffold. iter1 = random 80%; iters
+# 2-15 = agent curates the best 80%. Pair of {plain, skill} x {linear-additive,
+# mean-across-training} comparison.
+profile: scpert-budget-hidden
+
+tasks:
+  - scpert_frangieh21_meanacross_budget80
+iterations: 15
+preinit_eval: false
+
+scaffold: plain
+initial_curate: scpert_curate.py

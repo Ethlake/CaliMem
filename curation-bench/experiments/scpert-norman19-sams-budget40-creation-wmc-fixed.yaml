@@ -1,0 +1,13 @@
+# SAMS-VAE (native) x norman19, 40% budget, creation-wmc scaffold (post Calibration-refresh fix,
+# explore-bias patch removed), 11 iterations. Validates whether fixing the diagnosed Calibration
+# staleness bug (without the ad-hoc "defaulting to explore" patch) escapes the stuck-family failure
+# mode plain creation showed here (creation alone: 0.487 vs plain 0.647).
+profile: scpert-native-gpu5
+
+tasks:
+  - scpert_norman19_sams_budget40
+iterations: 11
+preinit_eval: false
+
+scaffold: creation-wmc
+initial_curate: scpert_curate.py

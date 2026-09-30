@@ -1,0 +1,102 @@
+{
+  "manifest_version": "2.0.0",
+  "collection": {
+    "title": "scIB reproducibility benchmark datasets",
+    "doi": "10.6084/m9.figshare.12420968.v8",
+    "landing_page": "https://doi.org/10.6084/m9.figshare.12420968",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "benchmark_paper": "https://doi.org/10.1038/s41592-021-01336-8",
+    "note": "The Figshare record also requires citation of each underlying source study. See data/DATASETS.md for the source studies."
+  },
+  "harmonized_files": {
+    "pancreas": {
+      "filename": "pancreas.h5ad",
+      "size_bytes": 318035390,
+      "sha256": "3772a51fa7a328cc33a9ca5e668f2dad93c7c7722bacad825e3a81f23f2b6b67",
+      "split_counts": {
+        "train": 11472,
+        "val": 2455,
+        "test": 2455
+      },
+      "split_sha256": "5861c45f051593fee75ae2fad4fc66aa8b36360640122fc94c2bd44b9b1f0ec1",
+      "n_scored_cell_types": 14,
+      "storage": "CSR sparse X and counts"
+    },
+    "lung": {
+      "filename": "lung.h5ad",
+      "size_bytes": 470325190,
+      "sha256": "abd96d44b0fe0787f35e1e2e6b79dc89645e702826dd051ea4d03c1ba4074a4b",
+      "split_counts": {
+        "train": 22732,
+        "val": 4870,
+        "test": 4870
+      },
+      "split_sha256": "ae26e4c7e8f635894b7d82c48839fbdc859644dffa28e8a4a37a161d5ae6b72e",
+      "n_scored_cell_types": 17,
+      "storage": "CSR sparse X and counts"
+    },
+    "immune": {
+      "filename": "immune.h5ad",
+      "size_bytes": 266410814,
+      "sha256": "74e4f09c9e8ad477af51a9be510f61e1abb84f0ff1324a8072ea53e3d2246079",
+      "split_counts": {
+        "train": 23454,
+        "val": 5026,
+        "test": 5026
+      },
+      "split_sha256": "e4ef5cbc7c3d28fef344175886a33dc118c631db01308796cc4ddbcb74e9a7d1",
+      "n_scored_cell_types": 16,
+      "storage": "CSR sparse X and counts"
+    }
+  },
+  "files": {
+    "pancreas": {
+      "filename": "human_pancreas_norm_complexBatch.h5ad",
+      "figshare_file_id": 24539828,
+      "url": "https://ndownloader.figshare.com/files/24539828",
+      "size_bytes": 315955785,
+      "md5": "5aa155652b998c90395a0c9bd731b4b3",
+      "sha256": "97e6dfd65553e4d10aa3ef5d904362970a75c677c31d70fabc9234191a09db8c",
+      "preprocessing_record": "https://raw.githubusercontent.com/theislab/scib-reproducibility/main/notebooks/data_preprocessing/pancreas/README.md",
+      "source_accessions": [
+        "GSE81076",
+        "GSE85241",
+        "GSE86469",
+        "E-MTAB-5061",
+        "GSE84133",
+        "GSE81608"
+      ],
+      "counts_semantics": "mixed count-like values and normalized RPKM; do not treat as uniformly raw counts"
+    },
+    "lung": {
+      "filename": "Lung_atlas_public.h5ad",
+      "figshare_file_id": 24539942,
+      "url": "https://ndownloader.figshare.com/files/24539942",
+      "size_bytes": 1019664664,
+      "md5": "aac0832c3e3413ae279343f5de02a2c6",
+      "sha256": "623f84435efdce9af31fc2be393ae7d2dfcf427414567b2fd994ea7422f5feeb",
+      "preprocessing_record": "https://raw.githubusercontent.com/theislab/scib-reproducibility/main/notebooks/data_preprocessing/lung/README.md",
+      "primary_study": "https://doi.org/10.1038/s41591-019-0468-5",
+      "counts_semantics": "nonnegative source count-like layer; full audit finds 0.11839992000095241 of all entries noninteger"
+    },
+    "immune": {
+      "filename": "Immune_ALL_human.h5ad",
+      "figshare_file_id": 25717328,
+      "url": "https://ndownloader.figshare.com/files/25717328",
+      "size_bytes": 2064748344,
+      "md5": "482a6a3117432d41a46effd8376b8ee0",
+      "sha256": "96709b5fa677d5eafc734793a7873a2c763453ba8abddad24c0fba39e0d7f2c8",
+      "preprocessing_record": "https://raw.githubusercontent.com/theislab/scib-reproducibility/main/notebooks/data_preprocessing/immune_cells/README.md",
+      "source_studies": [
+        "Oetjen",
+        "10X PBMC10k",
+        "Freytag",
+        "Sun",
+        "Villani"
+      ],
+      "counts_semantics": "nonnegative source count-like layer; full audit finds 0.009821145486133111 of all entries noninteger"
+    }
+  },
+  "scope_note": "harmonized_files ARE the release. files (data/source/) are build-only publisher downloads, excluded from the published repo and re-obtainable via `python -m data.download_data`; verify them with `--verify-only --scope source`."
+}

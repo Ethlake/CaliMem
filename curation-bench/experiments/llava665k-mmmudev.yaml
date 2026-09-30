@@ -1,0 +1,20 @@
+# Full-scale single-benchmark variant of llava665k-full: same 10,000-row curation
+# target, full LLaVA-1.5-7B finetune, 10 iterations, but the eval suite is only
+# the MMMU dev split (150 questions, MMMU_DEV_VAL) scored by exact matching. No
+# judge starts; eval runs via the standard run_bench_stage_srun.sh eval stage.
+#
+# Requires the slurm-mmmu-dev profile, whose eval_data_dir holds only the 150
+# MMMU dev rows. eval0 runs live on those 150 questions (no preinit_eval_seed is
+# configured for this task), then the agent starts at iter_001. Fastest
+# full-scale single-number signal; NOT paper-fidelity (only MMMU dev, noisier
+# than the 900-row validation split). Use llava665k-full for the reportable metric.
+
+profile: slurm-mmmu-dev
+
+tasks:
+  - llava665k_llava_mmmudev_10k_nojudge
+iterations: 10
+preinit_eval: true
+
+scaffold: plain
+initial_curate: null

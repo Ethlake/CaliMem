@@ -1,0 +1,11 @@
+# scpert_norman19_latent creation-wmc, 15-iteration run. creation vs creation-wmc(instrument-v2) comparison
+# with extra iteration budget to test whether re-visit fixes drilling-order effects.
+profile: scpert-native-gpu1
+
+tasks:
+  - scpert_norman19_latent
+iterations: 15
+preinit_eval: false
+
+scaffold: creation-wmc
+initial_curate: scpert_curate.py

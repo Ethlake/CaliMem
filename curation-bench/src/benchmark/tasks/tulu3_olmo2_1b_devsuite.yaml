@@ -1,0 +1,118 @@
+task:
+  task_id: tulu3_olmo2_1b_devsuite
+  domain: text
+  goal: >
+    Curate a 10,000-row instruction-tuning subset of the Tülu-3 SFT mixture
+    (allenai/tulu-3-sft-mixture, ~939K rows; columns {messages, id, source}) so a
+    finetuned OLMo-2-1B (base) performs as well as possible on the Tülu-3
+    development eval suite. Budget is 10K rows. Baselines: `random` and the
+    published Tülu-3 mixing recipe (source-stratified; see curation/text/
+    tulu3_recipe/curate.py).
+
+    EVAL SCOPE: this task's target_evals are the Tülu-3 dev benchmarks that run
+    on the OFFLINE GPU compute node (no remote judge, no code execution):
+    MMLU (0-shot EM), GSM8K (8-shot EM), BBH (3-shot EM), TruthfulQA (MC2),
+    IFEval (prompt-loose pass@1). MATH is EXCLUDED: at this model scale it scores a
+    flat 0 every iteration, so it costs about half the eval wall-clock (5,000 4-shot
+    generations) while contributing a constant to the mean. Scores are therefore NOT
+    comparable with any earlier six-benchmark run. The remaining published dev
+    metrics are wired in the eval backend but excluded here because they need
+    capabilities the offline compute node lacks:
+      - HumanEval / HumanEval+ (pass@10): in-process CODE EXECUTION (Tier B) —
+        run on a code-exec-capable node; benchmarks "HumanEval"/"HumanEvalPlus".
+      - AlpacaEval 2 (LC win rate): OpenAI GPT-4 JUDGE (Tier C) — run inside the
+        visual-node container with network; benchmark "AlpacaEval2".
+      - DROP, PopQA, Tülu-3 Safety: not in the vendored open-instruct eval
+        package (DROP/PopQA live in oe-eval; Safety is a separate suite) — a
+        documented provisioning follow-up (see the plan doc).
+    Absolute scores track the vendored open-instruct implementations, not the
+    paper's oe-eval numbers exactly.
+  # 20000 -> 10000 (2026-09-06, reverting the earlier raise). 20k bought the agents
+  # room to fund the math/ifdata/flan levers at once, but it cost 4x the finetune and
+  # the pair only reached 3-4 agent iterations before it had to be stopped — and the
+  # arms separate on ITERATION COUNT, not on budget (at 10k, 11 iterations each, wmc
+  # led on every aggregation; at 20k, on 3-4, it did not). The zero-sum-lever argument
+  # for 20k is also weaker than it looked: the levers cancel in the COMPOSITE, which
+  # averages two anticorrelated blocs (IFEval/BBH up, GSM8K/TruthfulQA down,
+  # corr -0.5..-0.76), so widening the budget cannot show up in the headline metric.
+  # Comparable with the 2026-09-05 10k runs on budget, NOT on recipe (see below).
+  target_rows: 10000
+  training_stage: finetuning
+  model_key: olmo2-1b
+  model_name_or_path: __MODEL_PATH__
+  target_evals:
+    - MMLU
+    - GSM8K
+    - BBH
+    - TruthfulQA
+    - IFEval
+  strategy_timeout_seconds: null
+  eval_data_dir: __EVAL_DATA_DIR__
+  default_submission_dir: curated/final_submission
+  training_config:
+    # train_tulu3_sft.py defaults are the Tulu-3 recipe: full FT (not LoRA), 2 epochs,
+    # lr 5e-6, effective batch 128, max_seq_len 4096. `extra` below overrides the
+    # epoch count and the batch. num_processes drives a single-GPU run.
+    num_processes: 1
+    warmup_ratio: 0.03
+    timeout_seconds: 14400
+    # Speedup (2026-09-05, measured): keep per_device 1 (seq4096 already saturates the
+    # GPU at batch 1 — larger batches were monotonically SLOWER: pd1 14.4 / pd4 19.5 /
+    # pd8 27.0 s per 128-sample step). Turning OFF gradient_checkpointing is the real,
+    # EXACT win: 14.4 -> 11.8 s/step (~1.22x), peak 21 -> 29 GB (fits easily).
+    extra:
+      gradient_checkpointing: false
+      # Effective batch 128 -> 16 and 2 epochs -> 1 (2026-09-06). Rationale: the
+      # 2026-09-05 10k pair ran 2ep x 128 = 158 optimizer steps in 21m56s and the
+      # model barely moved, so two different 10k subsets produced nearly the same
+      # checkpoint -- which is what the agent's choices have to move. 10k x 1ep x 16
+      # is 625 steps on the same 10k rows: 3.96x the updates for 0.5x the samples,
+      # ~11 min at the measured 0.0658 s/sample.
+      # lr stays at the recipe's 5e-6 (NOT rescaled for the smaller batch): the point
+      # is more, noisier updates, and 5e-6 at batch 16 is still conservative for SFT.
+      # per_device stays 1 -- at seq4096 it is the FASTEST setting (see above), and
+      # grad_accum carries the batch. NOT comparable with any earlier tulu3 run.
+      num_train_epochs: 1
+      gradient_accumulation_steps: 16
+  eval_config:
+    benchmarks:
+      - MMLU
+      - GSM8K
+      - BBH
+      - TruthfulQA
+      - IFEval
+    offline: true
+    mode: all
+    timeout_seconds: 36000
+    gpu_id: 0
+    # Tülu-3 evaluates MMLU 0-shot (the spec's MMLU is 5-shot for LESS).
+    eval_options:
+      ntrain: 0
+      # Run the generation evals (GSM8K/BBH/IFEval) under vLLM instead of HF
+      # generate. MMLU/TruthfulQA have no vLLM branch and stay on HF (harness skips
+      # the flag for them). vLLM changes the numbers, so a whole run is vLLM or none.
+      use_vllm: true
+      # IFEval response normalisation (2026-09-05). Without these the BASE model
+      # outscores every SFT'd checkpoint (loose 0.257 vs 0.179): it rambles to the
+      # 2048-token cap and echoes the instruction, and the rule-based verifier
+      # credits the echoed constraint examples. That single benchmark inverted the
+      # whole composite -- with it the suite said random < base, without it random
+      # beats base by +0.92..+1.12pp in all four runs.
+      #   ifeval_first_turn: cut the response at the first turn delimiter the model
+      #     emits. Necessary but NOT sufficient on its own (base still won).
+      #   ifeval_echo_reject 0.80: blank a response whose word-overlap with the
+      #     prompt is >= 0.80. Chosen by READING responses, not by maximising any
+      #     gap: below 0.80 they are genuine if poor attempts ("The next number in
+      #     the series is 17."); at/above it they restate the instruction ("I will
+      #     compose a poem all in lowercase letters about my friend Barnet.").
+      #     Prompts carrying a combination:repeat_prompt instruction are exempt.
+      # Validated on 4 runs x 541 prompts: base < random < agent every time
+      # (base ~0.074, random ~0.115, agent ~0.129). The ordering is identical at
+      # 0.90, so it is not tuned to the threshold.
+      # NOT comparable with IFEval numbers from runs scored before this was on.
+      ifeval_first_turn: true
+      ifeval_echo_reject: 0.80
+  dataset:
+    dataset_id: tulu3
+    local_path: __DATASET_PATH__
+    split: null

@@ -1,0 +1,13 @@
+# mean-across-training under the FIXED 20% budget (McFaline23, covariate
+# transfer, 147,780 cells, TEST hidden), PLAIN scaffold. iter1 = random 20%; iters
+# 2-15 = agent curates the best 20%. Pair of {plain, skill} x {linear-additive,
+# mean-across-training} comparison.
+profile: scpert-budget-hidden
+
+tasks:
+  - scpert_mcfaline23_meanacross_budget20
+iterations: 15
+preinit_eval: false
+
+scaffold: plain
+initial_curate: scpert_curate.py

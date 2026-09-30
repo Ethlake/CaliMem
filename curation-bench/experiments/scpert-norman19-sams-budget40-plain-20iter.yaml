@@ -1,0 +1,11 @@
+# SAMS-VAE (native) x norman19, 40% budget, plain scaffold, 20-iteration run.
+# Testing whether more iterations change the budget40 plain vs creation gap.
+profile: scpert-native-gpu2
+
+tasks:
+  - scpert_norman19_sams_budget40
+iterations: 20
+preinit_eval: false
+
+scaffold: plain
+initial_curate: scpert_curate.py

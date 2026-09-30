@@ -1,0 +1,58 @@
+task:
+  task_id: scpert_norman19_smoke
+  domain: scpert
+  goal: >
+    Single-cell perturbation-prediction end-to-end smoke (Norman19, CRISPRa,
+    combination task). The agent curates the TRAIN cells of the scPerturb-
+    harmonized Norman19 screen (91k cells x 5.5k genes; obs has `perturbation`,
+    `split`, the curation-lever covariate columns; raw counts in
+    layers['counts']). The harness fits the frozen LinearAdditiveModel
+    (mode=additive) on the curated AnnData and scores the held-out TEST split
+    (the 2-gene combinations) on the 6 perturbation metrics — headline
+    `cosine_logfc`, read with the `rank_rmse` mode-collapse guard. The model,
+    recipe, and eval are frozen; only the curated train cells vary. Curate
+    `train` only — never include `test` cells (the contamination boundary).
+    This task validates the curate -> submit -> finetune -> eval loop; the
+    uncurated baseline is cosine_logfc ~= 0.895 / rank_rmse ~= 0.024.
+  # No fixed-size budget (unlike the LLM domains): curate for quality vs the
+  # uncurated baseline. validate_submission does NOT enforce target_rows; this
+  # value is the full Norman19 train size, the no-op baseline's row count.
+  target_rows: 62618
+  training_stage: finetuning
+  model_key: linear-additive
+  model_name_or_path: __MODEL_PATH__
+  target_evals:
+    - cosine_logfc
+    - pearson_delta
+    - pearson_delta_de@20
+    - rmse
+    - r2_delta
+    - deg_recovery_DES@20
+    - rank_rmse
+  strategy_timeout_seconds: null
+  eval_data_dir: __EVAL_DATA_DIR__
+  default_submission_dir: curated/final_submission
+  training_config:
+    # LinearAdditive is a CPU/NumPy fit (no steps/LoRA). The runner's
+    # scpert-linear branch reads only `extra`; the step/seed knobs are ignored.
+    num_processes: 1
+    extra:
+      dataset_name: norman19
+    timeout_seconds: 1800
+  eval_config:
+    benchmarks:
+      - cosine_logfc
+      - pearson_delta
+      - pearson_delta_de@20
+      - rmse
+      - r2_delta
+      - deg_recovery_DES@20
+      - rank_rmse
+    offline: true
+    timeout_seconds: 1800
+    eval_options:
+      dataset_name: norman19
+  dataset:
+    dataset_id: norman19
+    local_path: __DATASET_PATH__
+    split: null

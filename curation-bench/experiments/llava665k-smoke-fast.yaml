@@ -1,0 +1,17 @@
+# Fast local-judge smoke. Same read-only-suite / derived-state launch
+# path as smoke.yaml, but the eval suite is trimmed from eight benchmarks to two
+# (MMVet — exercises the Qwen3.5-27B model-judge call path; OCRBench — exercises
+# the judge-free exact-match path) so the run pays the judge load once and
+# evaluates ~4 rows instead of ~26. slurm-smoke profile, 8-row target, 2-step cap
+# — scores are not meaningful. Use smoke.yaml when full 8-benchmark coverage is
+# required. Smoke launches use --time 1:59:59.
+
+profile: slurm-smoke
+
+tasks:
+  - llava665k_llava_2bench_judge_smoke
+iterations: 1
+preinit_eval: true
+
+scaffold: plain
+initial_curate: null

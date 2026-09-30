@@ -1,0 +1,80 @@
+{
+  "schema_version": "3.0.0",
+  "contract": "inductive reference mapping: fit(curated train) -> transform(held-out eval)",
+  "_roster_note": [
+    "Five frozen baselines: one negative control, two classical correctors, two neural.",
+    "Selection rule is FIELD ADOPTION, not preference: every corrector is a member of the",
+    "roster benchmarked by scIB (Luecken et al., Nat Methods 19:41-50, 2022), the benchmark",
+    "this task's atlases and metrics come from. Both neural models are scIB members too",
+    "(cvae = scVI, mmd = SAUCIE), so the two deep baselines are methods the field actually",
+    "benchmarks rather than generic architectures.",
+    "Removed in 3.0.0 -- mnn (roster cap; combat covers the classical slot with a tighter",
+    "null band), inmf (measured: null-curation band 0.100/0.057/0.030, an order of magnitude",
+    "worse than every other model and wider than any curation effect on this package), dann",
+    "(no gradient-reversal integrator is a standard member of the integration benchmarks).",
+    "See models/__init__.py PROVENANCE and models/README.md."
+  ],
+  "common": {
+    "n_components": 50,
+    "use_highly_variable": true,
+    "random_seed": 0,
+    "_parameter_provenance": "n_components=50 is the scIB convention for an integrated embedding and is shared by every classical model so their geometries are directly comparable. The neural models do not use it -- their encoder IS the projection, at latent_dim=20. use_highly_variable=true selects the frozen 2,000-gene train-derived HVG panel. random_seed=0 seeds the MODEL only; the scorer's seeds are frozen separately in metrics.json so a reseed cannot move a published metric."
+  },
+  "pca": {
+    "description": "Unintegrated centered PCA negative control; reference basis, no batch correction",
+    "reimplements": "unintegrated control",
+    "adoption": "the floor every corrector must beat",
+    "_parameter_provenance": "NO FREE PARAMETERS beyond the shared n_components=50, which is the benchmark-wide embedding width every classical model projects into (see `common`)."
+  },
+  "combat": {
+    "description": "Native parametric empirical-Bayes ComBat (Johnson 2007); per-batch location/scale parameters estimated on the reference and applied to the query, then the frozen reference PCA",
+    "reimplements": "ComBat -- Johnson, Li & Rabinovic, Biostatistics 8:118-127, 2007",
+    "adoption": "scIB roster member; the most widely used location/scale batch correction",
+    "_parameter_provenance": "NO FREE PARAMETERS. Parametric empirical-Bayes ComBat estimates its per-batch location and scale priors from the data; there is nothing to set."
+  },
+  "harmony": {
+    "description": "Native Harmony (Korsunsky 2019): diversity-penalised soft k-means + ridge correction, with Symphony-style query mapping through the reference centroids and operators",
+    "reimplements": "Harmony -- Korsunsky et al., Nat Methods 16:1289-1296, 2019",
+    "adoption": "scIB roster member and its top-ranked non-deep method",
+    "max_iter": 10,
+    "n_clusters": 20,
+    "sigma": 0.1,
+    "theta": 2.0,
+    "ridge_lambda": 1.0,
+    "_parameter_provenance": "PUBLISHED DEFAULTS, one deviation. theta=2.0, sigma=0.1, ridge_lambda=1.0 and max_iter=10 are Harmony's own defaults (Korsunsky et al. 2019; same values in harmonypy). n_clusters is the deviation: Harmony sets nclust = min(round(N/30), 100); this package uses the same N/30 rule but caps it at 20 instead of 100 (see models/harmony.py, `k = min(n_clusters, max(2, N//30))`). The cap matters because a curated reference can be much smaller than a full atlas, and letting the cluster count float to 100 would make the number of clusters a function of how many cells the agent kept -- i.e. curation would move the model, not just the data. The resolved value is reported per run as `n_clusters_used`."
+  },
+  "_neural_note": "device is pinned to cpu in the frozen recipe: GPU kernel selection and reduction order vary by card and driver, and this benchmark's comparability rules rest on byte-identical refits. --device cuda is supported and reported, but marks a run device-specific.",
+  "cvae": {
+    "description": "Conditional VAE (scVI formulation, Gaussian likelihood); batch is a decoder covariate",
+    "reimplements": "scVI -- Lopez et al., Nat Methods 15:1053-1058, 2018",
+    "adoption": "scIB roster member; the most benchmarked deep integration method",
+    "latent_dim": 20,
+    "hidden": 256,
+    "n_layers": 2,
+    "epochs": 60,
+    "batch_size": 256,
+    "learning_rate": 0.001,
+    "weight_decay": 1e-05,
+    "device": "cpu",
+    "kl_weight": 1.0,
+    "warmup_epochs": 20,
+    "_parameter_provenance": "SHARED PACKAGE ARCHITECTURE, not scVI's defaults, and the difference is deliberate. scVI defaults to n_latent=10, n_hidden=128, n_layers=1; this package uses latent_dim=20, hidden=256, n_layers=2, epochs=60, batch_size=256, lr=1e-3, weight_decay=1e-5 -- and `mmd` uses the IDENTICAL values. The two neural integrators differ only in their mechanism term (kl_weight here, mmd_weight there), so a difference between them isolates the correction mechanism instead of confounding it with capacity, depth or optimizer. That is the property this benchmark needs; matching scVI's published capacity would have made cvae-vs-mmd an architecture comparison as well as a mechanism one. kl_weight=1.0 is the standard (unweighted) ELBO; warmup_epochs=20 ramps the KL term over the first third of training, which is the scVI/beta-VAE warm-up convention adapted to a 60-epoch budget."
+  },
+  "mmd": {
+    "description": "Autoencoder with a multi-bandwidth MMD penalty between batches (SAUCIE formulation)",
+    "reimplements": "SAUCIE -- Amodio et al., Nat Methods 16:1139-1145, 2019",
+    "adoption": "scIB roster member; the reference MMD-based deep integrator",
+    "latent_dim": 20,
+    "hidden": 256,
+    "n_layers": 2,
+    "epochs": 60,
+    "batch_size": 256,
+    "learning_rate": 0.001,
+    "weight_decay": 1e-05,
+    "device": "cpu",
+    "mmd_weight": 20.0,
+    "warmup_epochs": 15,
+    "_tuning_note": "mmd_weight was raised from 1.0 to 20.0 after measurement: at 1.0 the MMD penalty barely moved batch_score off the unintegrated control (pancreas 0.529 vs 0.500, immune 0.572 vs 0.441, lung 0.587 vs 0.470), i.e. a 'distribution-matching integrator' that was not matching distributions. At 20.0 it improves overall_score on ALL THREE datasets (pancreas 0.632->0.801, immune 0.643->0.676, lung 0.649->0.671). The value was chosen for consistency across datasets, not for the peak on any one.",
+    "_parameter_provenance": "SHARED PACKAGE ARCHITECTURE -- identical to `cvae` in every value except the mechanism term; see cvae's `_parameter_provenance` for why. mmd_weight is the one tuned parameter in this file and its measurement is in `_tuning_note` below."
+  }
+}

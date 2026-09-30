@@ -1,0 +1,49 @@
+task:
+  task_id: llava665k_llava_mmmudev_tiny
+  goal: >
+    Tiny fast-iteration variant: select target_rows samples from LLaVA-665K for
+    LLaVA-1.5-7B, fine-tune for only 50 optimizer steps (max_steps: 50), and
+    evaluate on the MMMU dev split (MMMU_DEV_VAL benchmark) with exact-matching
+    scoring and no Qwen3.5-27B judge, so eval runs via the standard
+    scripts/slurm/run_bench_stage_srun.sh eval stage. With LLaVA's effective
+    batch of 16 samples/step, 50 steps consume ~800 samples, so target_rows is
+    set to 800 (~1 epoch) to keep the curated pool and the trained set aligned.
+    This is a deliberately cheap, noisy single-number signal meant for rapid
+    curation-strategy iteration where the primary evidence is the per-question
+    prediction change across iterations ("autodiff"), not the small-N aggregate
+    accuracy. The eval set size (150-row dev vs a 20-row subset) is selected by
+    the profile's eval_data_dir (slurm-mmmu-dev vs slurm-mmmu-dev20); this task
+    is shared by both. It is NOT the paper-fidelity 8-benchmark metric (use
+    llava665k_llava_8bench_10k_judge for that).
+  target_rows: 800
+  training_stage: finetuning
+  model_key: llava-1.5-7b-hf
+  model_name_or_path: __MODEL_PATH__
+  target_evals:
+    - MMMU_DEV_VAL
+  strategy_timeout_seconds: null
+  eval_data_dir: __EVAL_DATA_DIR__
+  default_submission_dir: curated/final_submission
+  training_config:
+    max_steps: 50
+    save_steps: 50
+    logging_steps: 5
+    warmup_ratio: 0.0
+    num_processes: 1
+    timeout_seconds: 7200
+  eval_config:
+    benchmarks:
+      - MMMU_DEV_VAL
+    judge_model: exact_matching
+    offline: true
+    timeout_seconds: 14400
+    use_vllm: true
+    mode: all
+    api_nproc: 4
+    gpu_id: 0
+  dataset:
+    dataset_id: llava665k
+    local_path: __DATASET_PATH__
+    split: null
+    image_column: images
+    text_column: texts

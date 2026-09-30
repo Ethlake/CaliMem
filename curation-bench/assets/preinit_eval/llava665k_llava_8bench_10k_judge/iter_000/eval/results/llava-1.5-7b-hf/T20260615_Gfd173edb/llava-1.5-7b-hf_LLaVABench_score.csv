@@ -1,0 +1,5 @@
+"split","Relative Score (main)","VLM Score","GPT4 Score"
+"overall","27.2","24.8","91.3"
+"conv","28.6","27.1","94.7"
+"detail","24.1","22.7","94.0"
+"complex","28.0","24.6","87.9"

@@ -1,0 +1,15 @@
+# Tülu-3 SFT end-to-end smoke. One curation iteration: the agent curates 16 rows
+# from the Tülu-3 mixture, the harness LoRA-SFTs OLMo-2-1B (4 steps), and
+# evaluates a capped MMLU + GSM8K + IFEval via the vendored open-instruct harness.
+# Validates the Tülu-3 task's curate -> submit -> finetune -> eval loop on the
+# real cluster path. Smoke launches use --time 1:59:59.
+
+profile: slurm-tulu3-smoke
+
+tasks:
+  - tulu3_olmo2_1b_smoke
+iterations: 1
+preinit_eval: false
+
+scaffold: plain
+initial_curate: null

@@ -1,0 +1,54 @@
+task:
+  task_id: sccelltype_pancreas_crosstech_ssvae_50pct
+  domain: sccelltype
+  goal: >
+    Single-cell cell-type annotation under a FIXED budget (pancreas_crosstech) with ssvae. The agent selects a coreset of
+    exactly 4274 TRAIN cells (a pure row SUBSET of canonical train — X/layers/obs/var/uns are
+    immutable, cells may only be DROPPED); a frozen cell-type classifier is then fit on that subset under the frozen
+    recipe and scored on the held-out val split (headline macro_f1). iter1 is a RANDOM baseline
+    (the seed, floor-repaired so every cell_type keeps >=3 cells); the agent's job is to select the BEST subset and beat
+    random. `submit` rejects any submission whose cell count != target_rows or that contains
+    non-train cells.
+  target_rows: 4274
+  training_stage: finetuning
+  model_key: ssvae
+  model_name_or_path: __MODEL_PATH__
+  target_evals:
+    - macro_f1
+    - accuracy
+    - balanced_accuracy
+    - coverage
+    - min_per_class_recall
+    - score_valid
+  strategy_timeout_seconds: null
+  eval_data_dir: __EVAL_DATA_DIR__
+  default_submission_dir: curated/final_submission
+  training_config:
+    num_processes: 1
+    extra:
+      dataset_name: pancreas_crosstech
+      # Selects the concrete frozen model. The trainer only stages the curated pool; the real
+      # fit+score runs in eval (the package fits and scores in one call).
+      model_name: ssvae
+      features: curated
+      seed: 0
+    timeout_seconds: 7200
+  eval_config:
+    benchmarks:
+    - macro_f1
+    - accuracy
+    - balanced_accuracy
+    - coverage
+    - min_per_class_recall
+    - score_valid
+    offline: true
+    timeout_seconds: 3600
+    eval_options:
+      dataset_name: pancreas_crosstech
+      model_name: ssvae
+      features: curated
+      seed: 0
+  dataset:
+    dataset_id: pancreas_crosstech
+    local_path: __DATASET_PATH__
+    split: null

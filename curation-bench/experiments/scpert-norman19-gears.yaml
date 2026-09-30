@@ -1,0 +1,14 @@
+# GEARS (native) x norman19 (combination task — GEARS's INTENDED dataset) under the FIXED budget,
+# TEST hidden — 11-iteration run. plain scaffold. Pinned to GPU5 (free after mc-creation finished).
+# NOTE: norman19's test split has NO control cells, so control_source="test" no-ops (no test controls
+# to re-anchor to) -> the eval is train-anchored and the common-mode fix cannot apply here. This is a
+# norman19 data limitation, not a bug. Watch rank_rmse to tell genuine gains from common-mode.
+profile: scpert-native-gpu5
+
+tasks:
+  - scpert_norman19_gears
+iterations: 11
+preinit_eval: false
+
+scaffold: plain
+initial_curate: scpert_curate.py

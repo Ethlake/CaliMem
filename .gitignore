@@ -1,0 +1,48 @@
+# ---------------------------------------------------------------- run outputs
+# Every experiment run lands in artifacts/ (hundreds of GB of agent traces,
+# curated datasets, checkpoints and eval results). Keep only the layout doc.
+/artifacts/*
+!/artifacts/README.md
+
+# ---------------------------------------------------------- envs and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.uv-cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ------------------------------------------------------ large binary payloads
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.bin
+*.npz
+*.npy
+*.h5ad
+*.parquet
+
+# ------------------------------------------------- editor / snapshot backups
+*.bak
+*.bak-*
+*.bak[0-9]*
+.bak-*
+.bak[0-9]*
+*~
+*.orig
+*.rej
+.scpert_backup_*
+
+# ------------------------------------------------------------------- secrets
+.env
+.env.*
+!.envrc
+*.pem
+*.key
+id_rsa*
+.credentials.json
+*oauth_token*

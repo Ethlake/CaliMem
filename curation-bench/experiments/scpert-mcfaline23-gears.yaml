@@ -1,0 +1,14 @@
+# GEARS (native) x mcfaline23 under the FIXED budget, TEST hidden — 11-iteration run:
+# iter1 = random baseline, iters 2-11 = 10 agent curation updates. GEARS is refit each
+# iteration on GPU via the isolated scpert-native venv. plain scaffold. All 3 gears
+# scaffolds pinned to GPU4 (scpert-native-gpu4): at launch GPU4 was free and
+# zhengyu had moved onto GPU5/GPU6 (do NOT disturb those).
+profile: scpert-native-gpu2
+
+tasks:
+  - scpert_mcfaline23_gears
+iterations: 11
+preinit_eval: false
+
+scaffold: plain
+initial_curate: scpert_curate.py

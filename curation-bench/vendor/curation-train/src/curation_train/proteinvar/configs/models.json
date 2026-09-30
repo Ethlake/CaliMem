@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0.0",
+  "contract": "supervised regression: fit(curated train variants, their DMS scores) -> predict(held-out variants)",
+  "_roster_note": [
+    "Five frozen baselines: one control, one non-PLM linear comparator, three neural. Selection",
+    "rule is FIELD ADOPTION: esm2_ridge and esm2_mlp are the 'embeddings + head' family",
+    "ProteinGym's supervised benchmark is built on (Notin et al., NeurIPS 2023); seq_cnn is",
+    "FLIP's CNN baseline (Dallago et al., NeurIPS 2021 D&B). Both benchmarks are named in this",
+    "task's scorecard entry. See models/__init__.py PROVENANCE."
+  ],
+  "_why_not_onehot_ridge": [
+    "ProteinGym's non-PLM baseline is ridge on a position x amino-acid one-hot, and it is NOT",
+    "shipped here. Under this package's position-disjoint split every evaluation variant sits",
+    "at a residue absent from training, so its one-hot vector is all zeros and the ridge head",
+    "returns its intercept for every row. The prediction is a literal constant, rank statistics",
+    "are undefined, and the scorer reports null on all four datasets at every alpha tried. That",
+    "is a structural property of the split, not a tuning failure. Shipping a permanently",
+    "uninformative instrument in a roster of five would waste a slot, so aa_property_ridge takes",
+    "the role on position-INDEPENDENT features. The onehot featurizer remains in",
+    "models/_features.py for anyone reproducing the finding."
+  ],
+  "common": {
+    "random_seed": 0,
+    "_parameter_provenance": "random_seed=0 is THE frozen seed and is part of the recipe. It seeds the model only -- the scorer is deterministic and has no seed of its own, so a reseed cannot reach the evaluation side.",
+    "_seed_is_not_free": "A reseed CAN move the headline, and on one model it moves it a lot. Measured null bands over 8 seeds on identical data: aa_property_ridge and esm2_ridge are closed-form and move by exactly 0.0000; esm2_mlp by +/-0.026; seq_cnn by +/-0.087 on blat_ecolx -- larger than most curation effects. Sweeping --seed and reporting the best would therefore manufacture a 'gain' out of nothing. The runner treats any non-default seed the same way it treats --device cuda: the run is recorded and marked benchmark_comparable=false, so a seed-swept number cannot be pooled with the frozen recipe."
+  },
+  "mean": {
+    "description": "Training-mean constant; the non-informative control",
+    "reimplements": "class-prior analogue for regression",
+    "adoption": "the floor every real model must beat",
+    "_parameter_provenance": "NO FREE PARAMETERS."
+  },
+  "aa_property_ridge": {
+    "description": "Ridge on position-independent substitution chemistry; the non-PLM linear comparator",
+    "reimplements": "substitution-feature regression -- BLOSUM62 (Henikoff & Henikoff, PNAS 89:10915-10919, 1992) with Kyte-Doolittle (1982), Grantham (1974), Zamyatnin (1984) and Pace-Scholtz (1998) residue scales",
+    "adoption": "fills the role ProteinGym's one-hot ridge plays, on features that survive a position-disjoint split",
+    "alpha": 1.0,
+    "_parameter_provenance": "alpha=1.0 is scikit-learn's Ridge default, untuned -- the same treatment every other head in this roster gets, so no model gains an advantage from tuning attention. The 57 features are fixed and published (20 wild-type one-hot, 20 substituted one-hot, 1 BLOSUM62 exchangeability, 5 scales x {wt, mut, delta}, 1 relative position); none was selected by looking at validation scores. Features are standardized on the TRAINING rows only and those statistics are reused at predict time, so a query cannot leak its own distribution into its prediction.",
+    "_design_note": "Every feature is position-INDEPENDENT by construction, which is what lets this model extrapolate to residues the training set never covered. relative_position is the sole positional term and it names a region (fraction along the chain), not an index."
+  },
+  "seq_cnn": {
+    "description": "1D CNN over the one-hot mutated sequence, trained from scratch",
+    "reimplements": "the CNN baseline of FLIP (Dallago et al., NeurIPS 2021 Datasets & Benchmarks)",
+    "adoption": "FLIP's standard from-scratch baseline for protein fitness regression",
+    "channels": 128,
+    "kernel_size": 5,
+    "n_blocks": 2,
+    "epochs": 60,
+    "batch_size": 64,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "device": "cpu",
+    "_parameter_provenance": "FLIP's published CNN is a small convolutional encoder with mean pooling and a linear head; this is that architecture at the scale these assays support (2k-4.4k training variants). channels=128/kernel=5/blocks=2 follow FLIP's baseline shape. AdamW at 1e-3 with weight decay 1e-4 is the standard setting for a model of this size; none of it was tuned per dataset, which is the property that matters for a frozen recipe."
+  },
+  "esm2_ridge": {
+    "description": "Ridge on frozen ESM-2 mean-pooled embeddings",
+    "reimplements": "embeddings + ridge -- Notin et al., ProteinNPT, NeurIPS 2023; ESM-2 from Lin et al., Science 379:1123-1130, 2023",
+    "adoption": "the core supervised baseline of the ProteinGym benchmark this package inherits",
+    "checkpoint": "facebook/esm2_t12_35M_UR50D",
+    "checkpoint_revision": "6fbf070e65b0b7291e7bbcd451118c216cff79d8",
+    "alpha": 1.0,
+    "embed_batch_size": 32,
+    "device": "cpu",
+    "_parameter_provenance": "alpha=1.0 is scikit-learn's default, untuned. The checkpoint is the one decision measured rather than inherited: esm2_t12_35M was compared against esm2_t6_8M on all four datasets under a decision rule fixed before running -- see _checkpoint_selection in metrics.json for the full table and the honest caveat. For THIS head the 35M advantage is marginal (wins 2/4, mean +0.027); it is selected because the checkpoint is shared with esm2_mlp, where 35M wins decisively. The checkpoint is FROZEN and never fine-tuned, so a curation moves the ridge head and nothing else.",
+    "_checkpoint_revision_note": "A bare Hugging Face repo id is a MOVING reference. Pinning the commit means a re-upload of facebook/esm2_t12_35M_UR50D cannot silently change every embedding in this package while the cache key, the config hash and the provenance block all stay identical. The revision is part of the embedding cache key and is recorded in every result as checkpoint_revision_used."
+  },
+  "esm2_mlp": {
+    "description": "MLP head on frozen ESM-2 mean-pooled embeddings",
+    "reimplements": "embeddings + trained non-linear head -- same family as ProteinGym's supervised baselines",
+    "adoption": "ProteinGym supervised benchmark; the closest feasible analogue of its trained heads",
+    "checkpoint": "facebook/esm2_t12_35M_UR50D",
+    "checkpoint_revision": "6fbf070e65b0b7291e7bbcd451118c216cff79d8",
+    "hidden": 256,
+    "n_layers": 2,
+    "epochs": 100,
+    "batch_size": 128,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "embed_batch_size": 32,
+    "device": "cpu",
+    "_parameter_provenance": "Shares the checkpoint and embedding pipeline with esm2_ridge by design: the two differ ONLY in the head, so a difference between them isolates head capacity rather than confounding it with representation. hidden=256/n_layers=2 is a conventional small MLP head; no dropout, so train() and eval() agree exactly and repeated refits are byte-identical. AdamW 1e-3 / wd 1e-4, untuned per dataset. The 35M checkpoint is decisive for this head specifically -- it wins 3/4 datasets, mean +0.082, including +0.147 on blat_ecolx and +0.173 on pten_human (metrics.json:_checkpoint_selection).",
+    "_measured_note": "This head substantially outperforms esm2_ridge on every dataset (e.g. 0.633 vs 0.282 on blat_ecolx). That is the expected direction here rather than a surprise: single substitutions of one protein produce nearly identical mean-pooled embeddings, so the signal lives in small differences that a linear head cannot amplify and a non-linear one can."
+  }
+}

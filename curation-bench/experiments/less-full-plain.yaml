@@ -1,0 +1,18 @@
+# LESS full run — PLAIN arm (GPU 6). Pair of the plain-vs-creation-wmc comparison.
+# Curate ~5% (13,500 rows) of the LESS 4-source mixture, LoRA-SFT Llama-2-7B, eval
+# MMLU + BBH (both vLLM). 16 iterations + preinit baseline (17 evaluated points):
+#   iter_000 preinit (base Llama-2-7B), iter_001 seeded random, iter_002..016 agent.
+# Same task/budget/seed as the creation-wmc arm (less-full-creation-wmc); the arms
+# differ ONLY in scaffold and GPU, so a delta is attributable to the scaffold.
+# 2026-09-06: relaunched after the training fix (lora_alpha 1 -> 512, max_seq_len
+# 512 -> 2048, batch reshaped 8x2 -> 2x8 to hold peak memory). Scores from runs
+# before that date are NOT comparable -- under the old config the model barely
+# moved and the seeded-random arm scored below the untuned base.
+# Launch: ./locallaunch.sh --new-suite --experiment less-full-plain --allow-missing-key
+profile: slurm-less-gpu7
+tasks:
+  - lessmix_llama2_2bench
+iterations: 10
+preinit_eval: true
+scaffold: plain
+initial_curate: null

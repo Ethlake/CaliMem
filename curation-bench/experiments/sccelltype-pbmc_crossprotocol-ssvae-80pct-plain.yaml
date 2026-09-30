@@ -1,0 +1,8 @@
+# ssvae x pbmc_crossprotocol (sccelltype) — 80% budget, val-scored, 15 iterations. plain scaffold. 80pct plain/old/new comparison.
+profile: sccelltype
+tasks:
+  - sccelltype_pbmc_crossprotocol_ssvae_80pct
+iterations: 15
+preinit_eval: false
+scaffold: plain
+initial_curate: sccelltype_curate.py

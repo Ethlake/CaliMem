@@ -1,0 +1,11 @@
+# logistic x pbmc_crossprotocol (sccelltype) — FIXED 50% budget, val-scored, 15 iterations. creation-wmc scaffold. creation-wmc-memonly (minimal cut: every clause presupposing a prediction removed).
+# Part of the 48-run full-grid plain-vs-creation-wmc comparison (3ds x 4models x 2scaffold / domain).
+profile: sccelltype
+
+tasks:
+  - sccelltype_pbmc_crossprotocol_logistic_50pct
+iterations: 15
+preinit_eval: false
+
+scaffold: creation-wmc-memonly
+initial_curate: sccelltype_curate.py

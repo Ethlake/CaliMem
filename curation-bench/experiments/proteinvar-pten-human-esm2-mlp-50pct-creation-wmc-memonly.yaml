@@ -1,0 +1,11 @@
+# esm2_mlp x pten_human (proteinvar) — FIXED 50%% budget, val-scored, 15 iterations. creation-wmc-memonly scaffold (minimal cut: every clause presupposing a prediction removed).
+# Part of the commitment ablation; controls are the existing creation-wmc runs on the same cell.
+profile: proteinvar
+
+tasks:
+  - proteinvar_pten_human_esm2_mlp_50pct
+iterations: 15
+preinit_eval: false
+
+scaffold: creation-wmc-memonly
+initial_curate: proteinvar_curate.py

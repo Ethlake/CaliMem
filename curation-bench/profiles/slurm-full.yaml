@@ -1,0 +1,36 @@
+# Active full-scale profile (`slurm-full`). Tracked in Git despite holding
+# machine-local absolute cluster paths; treat path/seed values as cluster-specific.
+
+dataset_path_map:
+  # Enriched build: adds authoritative `source` + 5 cheap feature columns
+  # (num_turns, answer_chars, has_bbox, has_ocr_ref, is_single_word) on top of
+  # images/texts/original_id. Built by scripts/prepare_hf_llava665k_arrow.py
+  # --from-existing-arrow llava665k_fresh_arrow. Prior 3-column build:
+  # .../local_data/llava665k_fresh_arrow
+  llava665k: ${DATA_AGENT_ROOT}/artifacts/curation-bench/local_data/llava665k_enriched_arrow
+
+model_path_map:
+  # The benchmark task is the instruction-tuning stage on a curated subset, so
+  # the pre-init baseline should ideally start from the paper's weaker
+  # PRE-instruction-tuning init checkpoint. The public, fully instruction-tuned
+  # `llava-hf/llava-1.5-7b-hf` release is a usable fallback but inflates the
+  # pre-init baseline. Point this key at whichever you provisioned.
+  llava-1.5-7b-hf: ${DATA_AGENT_ROOT}/artifacts/curation-bench/local_data/models/llava-1.5-7b-init
+
+eval_data_dir: ${DATA_AGENT_ROOT}/artifacts/cache/curation-bench/LMUData
+
+# Default baseline-eval (eval0) seed, keyed by task_id. The base-model eval is
+# deterministic per (base model, benchmark set), so iter_000 is seeded from a
+# tracked asset and the agent starts at iter1. A run prompt's preinit_eval_seed
+# overrides this. Resolver accepts a run root, shared/, or iter_000 dir; the
+# asset dir below contains iter_000/eval/results/results.json. See the asset's
+# README for provenance.
+preinit_eval_seed_map:
+  llava665k_llava_8bench_10k_judge: ${DATA_AGENT_ROOT}/curation-bench/assets/preinit_eval/llava665k_llava_8bench_10k_judge
+
+env:
+  CUDA_VISIBLE_DEVICES: "0"
+  BENCHMARK_TRAIN_GPUS: "0"
+  BENCHMARK_EVAL_GPUS: "0"
+  VLLM_GPU_MEMORY_UTILIZATION: "0.9"
+  LOCAL_LLM: "Qwen3.5-27B"

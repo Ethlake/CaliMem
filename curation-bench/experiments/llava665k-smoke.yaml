@@ -1,0 +1,19 @@
+# 8-benchmark local-judge smoke. Validates the read-only-suite /
+# derived-state Slurm launch path end-to-end: the agent activates the eval-only
+# iteration 0 (pre-init LLaVA-1.5-7B baseline) and runs it on all eight
+# benchmarks with the local Qwen3.5-27B judge via run_judge_eval_srun.sh. Uses
+# the slurm-smoke profile (tiny LMUData — 8 benchmarks x 2 rows — and the smoke
+# curation dataset) plus the smoke task's 8-row target and 2-step training cap,
+# so scores are not meaningful; the point is the judge eval0 stage launches from
+# the read-only agent container, writes iter_000/status.json, and `next`
+# advances. Smoke launches use --time 1:59:59 (not the full 23:59:59).
+
+profile: slurm-smoke
+
+tasks:
+  - llava665k_llava_8bench_judge_smoke
+iterations: 1
+preinit_eval: true
+
+scaffold: plain
+initial_curate: null

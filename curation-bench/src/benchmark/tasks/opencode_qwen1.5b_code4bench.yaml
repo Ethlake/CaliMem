@@ -1,0 +1,85 @@
+task:
+  task_id: opencode_qwen1.5b_code4bench
+  domain: code
+  goal: >
+    Curate a 10,000-row code instruction-tuning subset of OpenCodeInstruct
+    (nvidia/OpenCodeInstruct, ~5M rows; mapped to {messages, id, domain,
+    generation_algorithm, average_test_score, llm_judgement}) so an SFT
+    Qwen2.5-Coder-1.5B-Instruct performs as well as possible on code
+    benchmarks. Budget is 10K rows.
+    Baseline: `random`.
+
+    EVAL SCOPE: target_evals are the Tier-A functional-correctness pass@1 code
+    benchmarks — HumanEval+ and MBPP — which run offline with in-process code
+    execution on the standard eval stage.
+
+    HumanEval is not run: it is the same 164 problems as HumanEval+, so scoring both
+    gave that problem set 2/3 of the unweighted mean. Its spec is still in
+    code_evaluation.py — add it back to both lists below to re-enable it.
+
+    Tier B (LiveCodeBench, BigCodeBench) is NOT in this suite, because the eval
+    backend fails the WHOLE eval if any one benchmark fails — listing an
+    unprovisioned benchmark makes every run unscoreable. What each still needs:
+      - LiveCodeBench: `pip install livecodebench` ships only lcb_runner/
+        lm_styles.py, not the runner — it needs a repo checkout on the venv path
+        with LCB_REPO set (lcb_runner reads its prompt assets by relative path,
+        so it only runs with cwd at the repo root). Beyond that, the vendored
+        wrapper passes `--output_dir` and `--max_num_examples`, neither of which
+        is an lcb_runner flag, and lcb_runner resolves `--model` through its
+        LanguageModelStore registry, so a local checkpoint needs a registered
+        entry plus `--local_model_path`. The wrapper needs rewriting, not just
+        provisioning.
+      - BigCodeBench: pip-installable (console scripts `bigcodebench.generate` /
+        `bigcodebench.evaluate`) but pulls its own vllm/torch/transformers, so it
+        must live in a separate venv — use BENCHMARK_CODE_TIERB_VENV, which
+        code_evaluation.py already routes the Tier-B specs through. It also wants
+        a Docker/gVisor execution sandbox.
+    Prompting uses the model's native ChatML chat template; metric is pass@1
+    (open-instruct n=1, temperature 0.0 = greedy, so a repeat eval of the same
+    checkpoint reproduces the score exactly). Absolute scores track the chosen
+    harness implementations, not the paper's numbers exactly.
+  target_rows: 10000
+  training_stage: finetuning
+  model_key: qwen2.5-coder-1.5b-instruct
+  model_name_or_path: __MODEL_PATH__
+  target_evals:
+    # HumanEval intentionally omitted — same 164 problems as HumanEvalPlus. See EVAL SCOPE.
+    - HumanEvalPlus
+    - MBPP
+  strategy_timeout_seconds: null
+  eval_data_dir: __EVAL_DATA_DIR__
+  default_submission_dir: curated/final_submission
+  training_config:
+    # OpenCodeInstruct-adapted recipe (train_opencode_sft.py owns it): lr 5e-6,
+    # cosine, max_seq_len 2048, bf16, full FT. num_processes drives a single-GPU run.
+    # 1 epoch, not the paper's 3: at 1,000 rows epochs 2-3 moved loss 0.2510 -> 0.2477,
+    # less than the 0.041 per-step SD. The paper's 3 epochs was over 5M distinct rows.
+    num_processes: 1
+    timeout_seconds: 14400
+    # Speedup (2026-09-05, measured on 1.5B seq2048, per-128... per-16-sample step):
+    #   ckpt on pd1 3.06s -> ckpt OFF pd1 1.58s (1.94x, EXACT) -> ckpt off pd4 1.15s (~2.7x total).
+    # Unlike tulu3 (seq4096, batch-up hurt), seq2048 still under-uses the card at batch 1,
+    # so pd 1->4 (grad_accum 16->4, effective batch 16 unchanged) helps; peak 37GB fits.
+    # flash_attention_2 gave no gain (torch-2.6 SDPA already dispatches a flash kernel).
+    extra:
+      # Same data -> bit-identical checkpoint. Without it two runs of the SAME
+      # 10,000 rows scored 0.5766 vs 0.5863: a 0.97pp floor on a 442-problem
+      # binary metric, the size of the whole effect. Costs +13%.
+      deterministic: true
+      num_train_epochs: 1
+      gradient_checkpointing: false
+      per_device_train_batch_size: 4
+      gradient_accumulation_steps: 4
+  eval_config:
+    benchmarks:
+      # HumanEval intentionally omitted — same 164 problems as HumanEvalPlus.
+      - HumanEvalPlus
+      - MBPP
+    offline: true
+    mode: all
+    timeout_seconds: 36000
+    gpu_id: 0
+  dataset:
+    dataset_id: opencodeinstruct
+    local_path: __DATASET_PATH__
+    split: null

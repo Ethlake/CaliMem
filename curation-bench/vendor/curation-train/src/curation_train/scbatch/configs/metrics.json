@@ -1,0 +1,119 @@
+{
+  "schema_version": "2.0.0",
+  "metrics_version": "2.0.0",
+  "neighbor_k": 15,
+  "lisi_k": 90,
+  "silhouette_sample_size": 5000,
+  "random_seed": 0,
+  "minimum_collapse_guard": 0.2,
+  "clustering": "k-means++ (n_init=25) on canonically row-sorted cells, k equal to the scorer-visible cell-type count, averaged over frozen scorer seeds",
+  "clustering_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "clustering_n_init": 25,
+  "maximum_ambiguous_neighbor_fraction": 0.5,
+  "weights": {
+    "biological_conservation": 0.6,
+    "batch_removal": 0.4
+  },
+  "biological_metrics": [
+    "ari",
+    "nmi",
+    "label_asw",
+    "clisi",
+    "isolated_label_f1",
+    "isolated_label_asw"
+  ],
+  "batch_metrics": [
+    "batch_asw",
+    "ilisi",
+    "graph_connectivity",
+    "pcr_comparison"
+  ],
+  "collapse_guard_null": {
+    "recipe": "mean of ari, nmi, label_asw, clisi over five N(0,1) embeddings of shape (n_val_cells, 50) scored against the canonical validation batch and cell-type vectors, metrics_version 2.0.0",
+    "reported": "collapse_guard = clip((raw - null) / (1 - null), 0, 1); 0.20 means 20% of the way from chance to perfect",
+    "default": 0.2987,
+    "pancreas": 0.3034,
+    "immune": 0.2987,
+    "lung": 0.2594
+  },
+  "batch_partition_ari": {
+    "definition": "the same frozen clustering refit with k equal to the batch count and scored against batch instead of cell_type",
+    "null": 0.0002,
+    "ceiling": 0.2
+  },
+  "repeatability_band": {
+    "recipe": "max - min of overall_score across the frozen clustering seeds, unintegrated pca on the canonical validation split, metrics_version 2.0.0",
+    "pancreas": 0.0267,
+    "immune": 0.0002,
+    "lung": 0.0045
+  },
+  "null_curation_band": {
+    "recipe": "2 * sd of overall_score across EIGHT SCIENTIFICALLY IDENTICAL curations: random stratified 50%-retention subsets of the canonical train split, differing only by RNG seed, scored on the canonical validation split with the frozen recipe. metrics_version 2.0.0.",
+    "estimator_note": "v1 reported max-min over FOUR seeds. The range of a 4-sample set is a high-variance estimator that also grows with sample count, and an independent re-measurement of the same quantity moved individual bands by 2x in BOTH directions. v2 uses 2*sd over eight seeds -- a consistent estimator, ~95% interval for a roughly normal spread -- and retains the observed range so the estimate can be audited rather than trusted.",
+    "how_to_read": "A curation delta smaller than its (dataset, model) band is sampling noise, not a result. This is a STRICTER floor than repeatability_band, which captures only scorer noise; this one also captures the model's sensitivity to which cells it happened to receive.",
+    "measured_on": "cpu for pca/combat/harmony, cuda for cvae/mmd (the CPU/GPU embedding difference is ~1e-5 relative, three orders of magnitude below the smallest band)",
+    "n_seeds": [
+      11,
+      22,
+      33,
+      44,
+      55,
+      66,
+      77,
+      88
+    ],
+    "retention": 0.5,
+    "bands": {
+      "pancreas": {
+        "pca": 0.0073,
+        "combat": 0.0048,
+        "harmony": 0.0159,
+        "cvae": 0.0101,
+        "mmd": 0.0086
+      },
+      "lung": {
+        "pca": 0.0017,
+        "combat": 0.0075,
+        "harmony": 0.0063,
+        "cvae": 0.0082,
+        "mmd": 0.0053
+      },
+      "immune": {
+        "pca": 0.0022,
+        "combat": 0.0035,
+        "harmony": 0.0061,
+        "cvae": 0.0062,
+        "mmd": 0.0267
+      }
+    },
+    "observed_range": {
+      "pancreas": {
+        "pca": 0.0108,
+        "combat": 0.0073,
+        "harmony": 0.0243,
+        "cvae": 0.0141,
+        "mmd": 0.0136
+      },
+      "lung": {
+        "pca": 0.0027,
+        "combat": 0.0126,
+        "harmony": 0.0087,
+        "cvae": 0.0137,
+        "mmd": 0.0078
+      },
+      "immune": {
+        "pca": 0.0031,
+        "combat": 0.0055,
+        "harmony": 0.0079,
+        "cvae": 0.0078,
+        "mmd": 0.039
+      }
+    }
+  }
+}

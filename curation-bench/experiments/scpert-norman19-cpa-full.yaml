@@ -1,0 +1,11 @@
+# CPA (native) x norman19, 100% budget (all training cells), 1 iteration.
+# No curation needed — just train on all data and eval.
+profile: scpert-native-gpu0
+
+tasks:
+  - scpert_norman19_cpa_full
+iterations: 1
+preinit_eval: false
+
+scaffold: plain
+initial_curate: scpert_curate.py

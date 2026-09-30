@@ -1,0 +1,76 @@
+{
+  "source": {
+    "cv_folds_singles_substitutions.zip": {
+      "sha256": "920f0be936233b96b5052cd23679e42355cfd2b4e6f45b4f571eb79c0b2f9c35",
+      "bytes": 13412036
+    },
+    "DMS_ProteinGym_substitutions.zip": {
+      "sha256": "3a83766254ac9ac9984ec25cb73c6e010ea4418f5e35f143933e6b6e6473b921",
+      "bytes": 43021128
+    },
+    "DMS_substitutions.csv": {
+      "sha256": "a8f498011532a74aa9fe556a50555a75e928c5837d19c06a87592ae04049b308",
+      "bytes": 208734
+    }
+  },
+  "datasets": {
+    "blat_ecolx": {
+      "file": "blat_ecolx.parquet",
+      "sha256": "9ac5a31127b0830b668a1dce6a231391a1fdb25c3a3ed27178e06b558561b7b4",
+      "n_variants": 4783,
+      "splits": {
+        "train": 2894,
+        "val": 953,
+        "test": 936
+      },
+      "n_positions": 263,
+      "proteingym_id": "BLAT_ECOLX_Firnberg_2014",
+      "split_scheme": "fold_modulo_5"
+    },
+    "pten_human": {
+      "file": "pten_human.parquet",
+      "sha256": "7d4eb30ac9567d422dfd00bb23ef808af0ae047533db14d65b5ea87ce47fdc4e",
+      "n_variants": 7260,
+      "splits": {
+        "train": 4387,
+        "val": 1443,
+        "test": 1430
+      },
+      "n_positions": 403,
+      "proteingym_id": "PTEN_HUMAN_Mighell_2018",
+      "split_scheme": "fold_modulo_5"
+    },
+    "tpmt_human": {
+      "file": "tpmt_human.parquet",
+      "sha256": "5ec13a3c037fae02de1fd6f554c3f64cd8030a9f8c022df4f33ba4447ba47334",
+      "n_variants": 3648,
+      "splits": {
+        "train": 2188,
+        "val": 726,
+        "test": 734
+      },
+      "n_positions": 241,
+      "proteingym_id": "TPMT_HUMAN_Matreyek_2018",
+      "split_scheme": "fold_modulo_5"
+    },
+    "cp2c9_human": {
+      "file": "cp2c9_human.parquet",
+      "sha256": "89ffbd0dddb0df3b2aa2301bab53495849b65484cf66f60965cdef967f23000c",
+      "n_variants": 6142,
+      "splits": {
+        "train": 3736,
+        "val": 1183,
+        "test": 1223
+      },
+      "n_positions": 477,
+      "proteingym_id": "CP2C9_HUMAN_Amorosi_2021_activity",
+      "split_scheme": "fold_modulo_5"
+    }
+  },
+  "proteingym": {
+    "zenodo_doi": "10.5281/zenodo.15293562",
+    "version": "1.3",
+    "license": "MIT",
+    "citation": "Notin et al., ProteinGym, NeurIPS 2023 Datasets & Benchmarks"
+  }
+}

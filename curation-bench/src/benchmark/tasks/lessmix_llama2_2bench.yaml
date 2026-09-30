@@ -1,0 +1,102 @@
+task:
+  task_id: lessmix_llama2_2bench
+  domain: text
+  goal: >
+    Curate an instruction-tuning subset of the LESS 4-source mixture (flan_v2 /
+    cot / dolly / oasst1, ~270K rows) so a fully fine-tuned Llama-2-7B performs as
+    well as possible on MMLU and BBH. Budget is 10,000 rows (~3.7% of the pool;
+    LESS itself selects 5%). This is the full text-domain task (real scores), in contrast to
+    lessmix_llama2_mmlu_smoke.
+    NOTE: TydiQA (the 3rd LESS benchmark) is implemented in the eval backend but
+    omitted here — the vendored open-instruct version samples 1-shot from a
+    GoldP *train* split GREATS did not ship and whose public GCS URL now 403s.
+    Add "TydiQA" back once that split is provisioned (HF google-research-datasets/
+    tydiqa goldp + format conversion, or version-matched vendoring).
+  target_rows: 10000
+  training_stage: finetuning
+  model_key: llama-2-7b
+  model_name_or_path: __MODEL_PATH__
+  target_evals:
+    - MMLU
+    - BBH
+  strategy_timeout_seconds: null
+  eval_data_dir: __EVAL_DATA_DIR__
+  default_submission_dir: curated/final_submission
+  training_config:
+    # No max_steps: one full epoch over the curated subset (~844 steps at the
+    # default effective batch of 16). num_train_epochs stays at the curation-train
+    # TEXT_SFT default of 1 (LESS itself trains 4; deliberately not raised here --
+    # it is a 4x wall-clock cost and the two fixes below are the ones that were
+    # actually broken).
+    num_processes: 1
+    warmup_ratio: 0.03
+    timeout_seconds: 14400
+    extra:
+      # 2026-09-07: full fine-tuning instead of LoRA. The lora_* keys below are
+      # inert while this is false; set back to true to restore the LoRA recipe.
+      use_lora: false
+      # --- 2026-09-06: the run before this date could not learn. ---
+      # LoRA scales its update by alpha/r, and train_text_sft.py defaulted
+      # lora_alpha to 1 against lora_r 128 -> scaling 0.0078, i.e. 512x below the
+      # LESS recipe (alpha 512 / r 128 -> 4.0). Measured on run 20260905T162919:
+      # merged attention weights moved 1.2e-4..1.6e-3 relative to base, 70.6% of
+      # BBH generations came back byte-identical to the untuned model's, MMLU
+      # moved 0.015pp across four iterations, and the seeded-random arm landed
+      # 0.3pp BELOW base. The agent meanwhile swung composition hard (random
+      # 37% cot / 37% flan_v2 / 20% oasst1 -> 81% cot / 19% flan_v2) for 0.2pp.
+      # Declared here as well as fixed in the trainer default so the recipe is
+      # auditable from the task. Scores before/after this date are NOT comparable.
+      lora_alpha: 512
+      # LESS/open-instruct train at 2048. At the old 512 cap, measured over 3,000
+      # sampled pool rows: 21.2% of rows truncated and 12.7% lost their ENTIRE
+      # assistant span -> zero gradient, ~1,700 of the 13,500-row budget teaching
+      # nothing, with cot (the source that should drive BBH) worst hit at 23.5%.
+      # At 2048 truncation falls to 0.4%. Cost is small because the pool is short:
+      # mean length per row 278 -> 354 tokens, i.e. 3.75M -> 4.78M tokens/epoch.
+      max_seq_len: 2048
+      # Effective batch stays 16, but as 2x8 rather than 8x2. With
+      # padding="longest" a batch is charged for its LONGEST member, so at the
+      # 2048 cap per_device 8 would hit 16,384 padded tokens in the worst batch
+      # (4x the 4,096 that was measured to peak at 41.5 GB) -- an OOM waiting for
+      # whichever iteration happens to draw a long row. per_device 2 holds the
+      # worst batch at 4,096 tokens, identical to what is already known to fit.
+      # It is also barely slower: less padding waste per micro-batch means ~8,300
+      # real tokens per optimizer step vs ~8,000 before.
+      per_device_train_batch_size: 2
+      gradient_accumulation_steps: 8
+      # Activation recomputation ON since 2026-09-07: required by full fine-tuning.
+      # Measured on an empty A100-80GB with the real pool (mean row 405, max 1976),
+      # per_device 2 x accum 8, seq cap 2048:
+      #   ckpt off, synthetic rows all at 2048 : 75.1 GiB peak -- fits, but only
+      #     because a constant shape lets the caching allocator reuse every block.
+      #   ckpt off, REAL variable-length rows  : OOM. padding="longest" gives every
+      #     batch a different shape, and the fragmentation (5.7 GiB reserved-but-
+      #     unallocated at the failure) does not fit in the 4.2 GiB of headroom.
+      #   ckpt on,  REAL rows                  : 54.3 GiB peak, 4.97 s/optimizer-step
+      #     -> ~52 min for the 625 steps of a 10,000-row iteration.
+      # Under LoRA this was false (41.5 GB peak, 1.35x faster); that no longer applies.
+      gradient_checkpointing: true
+  eval_config:
+    benchmarks:
+      - MMLU
+      - BBH
+    offline: true
+    mode: all
+    timeout_seconds: 28800
+    gpu_id: 0
+    # Full MMLU (57 subjects) + BBH (3-shot, 40/task) at the open-instruct/LESS
+    # evaluation settings -- no item caps. (TydiQA omitted; see goal note.)
+    eval_options:
+      # BBH runs under vLLM: 1,080 generations of up to 512 tokens from a 7B model
+      # is the single most expensive stage here, and the HF path wastes most of it
+      # (its "\n\n" stop is applied at BATCH level, so one rambling member keeps
+      # the whole batch generating to the cap). vLLM stops per sequence.
+      # MMLU is skipped automatically -- it has no --use_vllm branch at all.
+      # REQUIRES profile BENCHMARK_TEXT_EVAL_VENV to point at a venv with vllm.
+      # vLLM changes the numbers: both arms of a comparison must set this the same
+      # way, and these scores are not comparable with the HF-path tulu3 runs.
+      use_vllm: true
+  dataset:
+    dataset_id: lessmix
+    local_path: __DATASET_PATH__
+    split: null

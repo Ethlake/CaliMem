@@ -1,0 +1,62 @@
+[project]
+name = "curation-train"
+version = "0.3.0"
+description = "Qwen2.5-VL multimodal finetune runner for the curation pipeline"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "torch>=2.1.2",
+    "torchvision",
+    "transformers==4.57.6",
+    "flash-attn>=2.0",
+    "datasets",
+    "pillow",
+    "accelerate",
+    "huggingface_hub",
+    "qwen-vl-utils",
+    "packaging",
+    "setuptools>=82.0.0",
+    "liger-kernel>=0.5.0",
+    "peft>=0.10.0",
+    # Text-domain eval (vendored open-instruct MMLU/BBH/TydiQA) reuses this venv.
+    "evaluate",
+    "openai",
+    "pandas",
+    "numpy",
+    # Tülu-3 dev eval suite (vendored open-instruct gsm/MATH/ifeval/truthfulqa/…).
+    # IFEval's rule checks need these; truthfulqa MC uses scipy/sklearn.
+    "nltk",
+    "langdetect",
+    "immutabledict",
+    "absl-py",
+    "scipy",
+    "scikit-learn",
+    # Single-cell perturbation (scpert) domain — reads/writes the scPerturb
+    # .h5ad pools and fits the LinearAdditiveModel. Pinned to 0.12.6, which
+    # (unlike 0.12.18) supports pandas 3.0, so this venv keeps its existing
+    # pandas 3.0.x; anndata pulls h5py/zarr. scanpy is NOT required (only the
+    # optional t-test DEG metric variant needs it).
+    "anndata==0.12.6",
+]
+
+[project.scripts]
+curation-train = "curation_train.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.10.0,<0.11.0"]
+build-backend = "uv_build"
+
+[[tool.uv.index]]
+name = "pytorch"
+url = "https://download.pytorch.org/whl/cu124"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch" }
+torchvision = { index = "pytorch" }
+
+[tool.uv.extra-build-dependencies]
+flash-attn = ["torch"]
+
+[tool.uv]
+package = true
+no-binary-package = ["flash-attn"]

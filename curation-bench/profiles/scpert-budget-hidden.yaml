@@ -1,0 +1,33 @@
+# Profile for the scpert budget task with the held-out TEST split HIDDEN from the
+# agent. Identical to `scpert-smoke` EXCEPT the agent's dataset_path points at a
+# TRAIN-ONLY view of Norman19 (no test/val cells), so the agent cannot read the
+# held-out test perturbation identities or their expression — closing the
+# test-awareness leak. The eval backend still reads the FULL h5ad (with the
+# held-out test) from eval_data_dir, so scoring on the test split is unchanged.
+#
+# Storage: local_data/scpert_train_only is a symlink to the real (uncompressed)
+# train-only h5ad on /data; local_data/scpert is the bind-mounted FULL h5ad.
+# Both resolve under the repo's local_data (inside $SCRATCH_ROOT).
+
+dataset_path_map:
+  norman19: ${DATA_AGENT_ROOT}/artifacts/curation-bench/local_data/scpert_train_only_norman19
+  # Covariate-transfer datasets share this same hidden-test profile. Each gets its
+  # OWN train-only dir because scpert_curate.py globs /data/raw for a single
+  # *.h5ad (one h5ad per dir). The FULL h5ad for eval lives under local_data/scpert
+  # (eval_data_dir), selected by dataset_name — so that dir can hold all datasets.
+  frangieh21: ${DATA_AGENT_ROOT}/artifacts/curation-bench/local_data/scpert_train_only_frangieh21
+  mcfaline23: ${DATA_AGENT_ROOT}/artifacts/curation-bench/local_data/scpert_train_only_mcfaline23
+
+# Sentinels the CPU scpert trainers ignore (no pretrained checkpoints).
+model_path_map:
+  linear-additive: ${DATA_AGENT_ROOT}/artifacts/curation-bench/local_data/scpert
+  mean-baseline: ${DATA_AGENT_ROOT}/artifacts/curation-bench/local_data/scpert
+  mean-across-training: ${DATA_AGENT_ROOT}/artifacts/curation-bench/local_data/scpert
+
+# Eval reads the held-out TEST split from the FULL h5ad here (NOT the train-only).
+eval_data_dir: ${DATA_AGENT_ROOT}/artifacts/curation-bench/local_data/scpert
+
+env:
+  CUDA_VISIBLE_DEVICES: "0"
+  BENCHMARK_TRAIN_GPUS: "0"
+  BENCHMARK_EVAL_GPUS: "0"

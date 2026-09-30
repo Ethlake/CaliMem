@@ -1,0 +1,51 @@
+task:
+  task_id: swe_traj_qwen7b_smoke
+  domain: swe
+  goal: >
+    Fast swe-domain end-to-end smoke for the SWE-smith-trajectories setup on
+    Qwen2.5-Coder-7B-Instruct. The agent curates a tiny subset of agent-rollout
+    trajectories (the `ticks` split, {messages,...}); the harness LoRA-SFTs
+    Qwen2.5-Coder-7B (capped steps, short seq) and evaluates a 1-instance slice of
+    the Tier-A `verified-mini` SWE-bench Verified subset via the host-side eval
+    stage (vLLM serve -> mini-SWE-agent rollout -> Apptainer grading harness ->
+    resolve-rate). For end-to-end Slurm launch validation; the 2-step-trained
+    resolve-rate is not a meaningful score (a real-attempt 0 with a non-empty
+    model_patch in preds.json is healthy; an empty-patch / serve / image-missing 0
+    is a bug). Eval runs via run_swe_eval_srun.sh, NOT run_bench_stage_srun.sh.
+  target_rows: 8
+  training_stage: finetuning
+  model_key: qwen2.5-coder-7b-instruct
+  model_name_or_path: __MODEL_PATH__
+  target_evals:
+    - SWEBenchVerified
+  strategy_timeout_seconds: null
+  eval_data_dir: __EVAL_DATA_DIR__
+  default_submission_dir: curated/final_submission
+  training_config:
+    max_steps: 2
+    save_steps: 2
+    logging_steps: 1
+    num_processes: 1
+    warmup_ratio: 0.0
+    # Shrink the faithful train_swe_traj_sft recipe for a fast smoke (also
+    # exercises the training_config.extra passthrough). The real verified task
+    # uses the script's defaults (LoRA r=64, lr 1e-5, cosine, seq 16384, 1 ep).
+    extra:
+      use_lora: true
+      max_seq_len: 4096
+      gradient_accumulation_steps: 1
+    timeout_seconds: 7200
+  eval_config:
+    benchmarks:
+      - SWEBenchVerified
+    offline: true
+    mode: all
+    timeout_seconds: 14400
+    gpu_id: 0
+    # Bound the smoke: a single verified-mini instance (one rollout + grade).
+    eval_options:
+      n_instances: 1
+  dataset:
+    dataset_id: swesmith_trajectories
+    local_path: __DATASET_PATH__
+    split: null

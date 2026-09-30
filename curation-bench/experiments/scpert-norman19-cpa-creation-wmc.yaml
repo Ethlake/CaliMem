@@ -1,0 +1,13 @@
+# CPA (native) x norman19, creation-wmc scaffold (creation + world-model layer), 11-iteration
+# run. Fills the cpa cell in the wmc matrix; tests whether the world-model layer helps cpa
+# reach the control-selection move that plain-creation missed (creation 0.789 vs plain 0.892).
+# GPU 6 (scpert-native-gpu6).
+profile: scpert-native-gpu6
+
+tasks:
+  - scpert_norman19_cpa
+iterations: 11
+preinit_eval: false
+
+scaffold: creation-wmc
+initial_curate: scpert_curate.py

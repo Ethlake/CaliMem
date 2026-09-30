@@ -1,0 +1,24 @@
+# Embedding-scaffold smoke. Validates the embedding launch path end-to-end on top
+# of the read-only suite flow: the agent should see the precomputed fused
+# embeddings read-only at /data/embeddings/{pool,eval}/, a seeded editable
+# /workspace/nearest_train.py next to curate.py, and the plain-emb-v0 protocol
+# naming both. Runs eval0 (pre-init LLaVA-1.5-7B on all eight benchmarks with the
+# local Qwen3.5-27B judge), then one normal iteration (seeded random curate.py,
+# 2-step finetune, judge eval).
+#
+# Uses the slurm-emb-smoke profile — the FULL enriched curation arrow (so the
+# embeddings' row indices align) with the tiny smoke LMUData — so scores are not
+# meaningful; the point is the embeddings bind + seeded nearest_train.py are
+# present and the full curate -> finetune -> judge-eval cycle completes.
+# Smoke launches use --time 1:59:59.
+
+profile: slurm-emb-smoke
+
+tasks:
+  - llava665k_llava_8bench_judge_smoke
+iterations: 1
+preinit_eval: true
+
+# Embedding ablation: the emb protocol + the curate seed that ships nearest_train.py.
+scaffold: plain-emb-v0
+initial_curate: embedding-v0
