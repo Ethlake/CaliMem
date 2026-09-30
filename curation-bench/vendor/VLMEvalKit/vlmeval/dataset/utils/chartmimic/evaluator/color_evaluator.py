@@ -286,7 +286,7 @@ with open('{output_file}', 'w') as f:
 
 
 if __name__ == "__main__":
-    # sys.path.insert(0, '/home/yc21/project/Princess-s-CHI')
+    # sys.path.insert(0, '/path/to/chartmimic')
 
     evaluator = ColorEvaluator()
     # evaluator = TextEvaluator()

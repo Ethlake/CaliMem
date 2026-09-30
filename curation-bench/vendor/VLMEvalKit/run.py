@@ -473,7 +473,7 @@ def main():
                         continue
                     elif 'AesBench_TEST' == dataset_name:
                         logger.info(f'The results are saved in {result_file}. '
-                                    f'Please send it to the AesBench Team via huangyipo@hotmail.com.')
+                                    f'Please send it to the AesBench Team via <email withheld>.')
                         continue
                     elif dataset_name in ['DocVQA_TEST', 'InfoVQA_TEST', 'Q-Bench1_TEST', 'A-Bench_TEST']:
                         logger.info(f'{dataset_name} is a test split without ground-truth. '

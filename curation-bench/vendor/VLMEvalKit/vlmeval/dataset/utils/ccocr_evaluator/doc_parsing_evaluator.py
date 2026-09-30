@@ -24,7 +24,7 @@ patterns = [
 class TableTree(Tree):
     """
     # Copyright 2020 IBM
-    # Author: peter.zhong@au1.ibm.com
+    # Author: <withheld>
     # License:  Apache 2.0 License.
     """
     def __init__(self, tag, colspan=None, rowspan=None, content=None, *children):
@@ -53,7 +53,7 @@ class TableTree(Tree):
 class CustomConfig(Config):
     """
     # Copyright 2020 IBM
-    # Author: peter.zhong@au1.ibm.com
+    # Author: <withheld>
     # License:  Apache 2.0 License.
     """
     def rename(self, node1, node2):
@@ -74,7 +74,7 @@ class CustomConfig(Config):
 class TEDS(object):
     """Tree Edit Distance basead Similarity
     # Copyright 2020 IBM
-    # Author: peter.zhong@au1.ibm.com
+    # Author: <withheld>
     # License:  Apache 2.0 License.
     """
     def __init__(self, structure_only=False, n_jobs=1, ignore_nodes=None):

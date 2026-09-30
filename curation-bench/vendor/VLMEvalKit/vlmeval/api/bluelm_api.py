@@ -144,7 +144,7 @@ class BlueLMWrapper(BaseAPI):
             self.key = os.environ.get('BLUELM_API_KEY', None)
         assert self.key is not None, (
             'Please set the API Key (obtain it here: '
-            'contact by email : shuai.ren@vivo.com'
+            'contact by email : <email withheld>'
         )
 
         super().__init__(retry=retry, system_prompt=system_prompt, verbose=verbose, **kwargs)

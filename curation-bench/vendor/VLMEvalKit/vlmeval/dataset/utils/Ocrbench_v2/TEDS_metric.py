@@ -1,6 +1,6 @@
 # flake8: noqa
 # Copyright 2020 IBM
-# Author: peter.zhong@au1.ibm.com
+# Author: <withheld>
 #
 # This is free software; you can redistribute it and/or modify
 # it under the terms of the Apache 2.0 License.
