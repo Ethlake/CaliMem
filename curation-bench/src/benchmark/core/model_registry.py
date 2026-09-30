@@ -88,18 +88,6 @@ MODEL_REGISTRY: dict[str, ModelConfig] = {
         finetuning_method="opencode",
         domain="code",
     ),
-    # ── SWE agent-trajectory selection (curation-train method="swe_traj") ──
-    # Qwen2.5-Coder-7B-Instruct — SWE-smith-trajectories setup. Its own per-setup
-    # trainer (train_swe_traj_sft.py): SFT on multi-turn agent-rollout `messages`
-    # (the `ticks` split — triple-backtick bash actions) with the model's NATIVE
-    # ChatML template + assistant-only masking. Evaluated by the swe domain's own
-    # backend: a mini-SWE-agent rollout over SWE-bench Verified instances graded
-    # by the Apptainer harness (resolve-rate).
-    "qwen2.5-coder-7b-instruct": ModelConfig(
-        training_stage="finetuning",
-        finetuning_method="swe_traj",
-        domain="swe",
-    ),
     # ── Single-cell perturbation prediction (curation-train method="scpert-linear") ──
     # LinearAdditiveModel — the frozen scPerturb baseline (CPU/NumPy, no torch).
     # Not a neural checkpoint: "fitting" computes per-perturbation pseudobulk

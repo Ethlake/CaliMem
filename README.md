@@ -53,7 +53,6 @@ scored by the harness.
 | Tülu-3 mix | OLMo-2-1B | Tülu-3 dev suite |
 | LESS | Llama-2-7B | MMLU, BBH |
 | OpenCodeInstruct | Qwen2.5-Coder-1.5B-Instruct | HumanEval, MBPP |
-| SWE-smith trajectories | Qwen2.5-Coder-7B-Instruct | SWE-bench Verified |
 | LLaVA-665K | LLaVA-1.5-7B | vision benchmarks |
 
 ## Repository layout

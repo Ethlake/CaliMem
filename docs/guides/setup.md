@@ -16,7 +16,6 @@ of the setup — and confirm it starts and produces a score. See
 | 2 | LESS | text | Llama-2-7B | MMLU + BBH (open-instruct) | [Xia et al. 2024](https://arxiv.org/abs/2402.04333) | `less-full` · `less-smoke` |
 | 3 | Tülu-3 mix | text | OLMo-2-1B | Tülu-3 dev suite (6 offline) | [Lambert et al. 2024](https://arxiv.org/abs/2411.15124) | `tulu3-full-random` · `tulu3-smoke` |
 | 4 | OpenCodeInstruct | code | Qwen2.5-Coder-1.5B-Instruct | HumanEval + MBPP (pass@1) | [Ahmad et al. 2025](https://arxiv.org/abs/2504.04030) | `opencode-full` · `opencode-smoke` |
-| 5 | SWE-smith-trajectories | swe | Qwen2.5-Coder-7B-Instruct | SWE-bench Verified resolve-rate | [Yang et al. 2025](https://arxiv.org/abs/2504.21798) | `swe-full` · `swe-smoke` |
 
 > **Already provisioned?** If you are working in a checkout where the CLI venvs,
 > datasets, models, eval data, and the SIF are already present under `artifacts/`,
@@ -59,7 +58,7 @@ repo is not pinned to any one cluster:
   (profiles derive it from their own path; shell stages from
   `git rev-parse --show-toplevel`). Profiles reference it as `${DATA_AGENT_ROOT}`.
 - **`SCRATCH_ROOT`** — the scratch tree bound into the container (HF cache, the
-  Apptainer bind mount, external SWE tooling). Defaults to the parent of
+  Apptainer bind mount). Defaults to the parent of
   `DATA_AGENT_ROOT`.
 
 Override either to run on your own cluster; nothing else is hardcoded. External
@@ -76,9 +75,8 @@ and pointed at via documented env vars / CLI flags.
   bootstrapped by `uv`).
 - **Git**, **`jq`**.
 - **At least one NVIDIA GPU.** VRAM by setup: ≥24 GB for the 7B targets
-  (LLaVA-1.5-7B, Llama-2-7B, Qwen2.5-Coder-7B), ≥16 GB for the 1.5B/1B targets.
-  The judge (setup 1) and the SWE rollout (setup 5) need a second GPU slice or a
-  serial schedule on one GPU.
+  (LLaVA-1.5-7B, Llama-2-7B), ≥16 GB for the 1.5B/1B targets.
+  The judge (setup 1) needs a second GPU slice or a serial schedule on one GPU.
 - **Ample disk.** Full pools dominate (LLaVA-665K, the 5M-row OpenCodeInstruct
   pool, model weights). The smoke variants are cheap (capped, see each section).
 - **A Slurm cluster** for the GPU stages (this guide's launch commands target the
@@ -315,54 +313,6 @@ scripts/prepare_code_eval.sh
 
 LiveCodeBench + BigCodeBench (Tier B) need a code-execution node and are part of
 the full eval only.
-
----
-
-## Setup 5 — SWE-smith-trajectories (swe / agentic)
-
-**Profiles:** `slurm-swe` · `slurm-swe-smoke` — **Tasks:**
-`swe_traj_qwen7b_verified` · `swe_traj_qwen7b_smoke`
-
-**Dataset.** The `ticks` split of `SWE-bench/SWE-smith-trajectories`. The builder
-**must run inside the SIF** (it imports `datasets`):
-
-```bash
-cd "$REPO/curation-bench"
-in_sif "$TRAIN_VENV/bin/python scripts/prepare_swesmith_trajectories_arrow.py \
-  --out $LD/swesmith_trajectories_ticks_arrow"
-# Quick smoke pool: add `--smoke-rows 64 --out $LD/swesmith_trajectories_ticks_smoke_arrow`.
-```
-
-Columns include `messages` (a JSON *string* the trainer parses), `instance_id`,
-`resolved`, `model`, `traj_id`.
-
-**Model.** Qwen2.5-Coder-7B-**Instruct** (key `qwen2.5-coder-7b-instruct`) —
-ChatML instruct model, long (16K-token) agent trajectories:
-
-```bash
-in_sif "huggingface-cli download Qwen/Qwen2.5-Coder-7B-Instruct \
-  --local-dir $LD/models/qwen2.5-coder-7b-instruct"
-```
-
-**Eval data.** SWE-bench Verified manifest + the `verified-mini` Tier-A slice,
-provisioned from a **network node**:
-
-```bash
-scripts/prepare_swebench_verified.sh
-# Writes $LD/swe_eval (swebench_verified.json + verified_mini_instances.txt)
-```
-
-**SWE-specific gotchas.**
-
-- Eval is a **3-stage host-side pipeline** (serve vLLM → mini-SWE-agent rollout →
-  SWE-bench grading harness) run via `run_swe_eval_srun.sh`, **not** the standard
-  `run_bench_stage_srun.sh eval`.
-- Tier-A runnability requires per-instance pre-pulled rollout images **and**
-  pre-built grading SIFs. No canonical SWE-bench Verified instance ships
-  Tier-A-runnable out of the box, so the smoke slice falls back to a curated
-  scikit-learn subset (capped). The script's output documents the per-instance
-  rollout-image pull and grading-SIF build recipe; do that provisioning on a
-  network node before the SWE eval.
 
 ---
 

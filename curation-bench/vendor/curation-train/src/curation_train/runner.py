@@ -21,7 +21,6 @@ from curation_train.defaults import (
     DEFAULT_TEXT_MODEL,
     DEFAULT_OLMO2_MODEL,
     DEFAULT_QWEN_CODER_MODEL,
-    DEFAULT_QWEN_CODER_7B_MODEL,
     LLAVA_FULL_FT_TRAINING_ARGS,
     QWEN_FIXED_TRAINING_ARGS,
     QWEN2VL_2B_FIXED_TRAINING_ARGS,
@@ -83,8 +82,6 @@ def _resolve_method(raw: object) -> str:
         return "tulu3-sft"
     if method in {"opencode", "opencode-sft", "opencode_sft", "opencodeinstruct", "qwen-coder"}:
         return "opencode"
-    if method in {"swe_traj", "swe-traj", "swe", "swetraj", "swesmith", "swe-smith"}:
-        return "swe_traj"
     if method in {"scpert-linear", "scpert_linear", "scpert", "sclinear", "linear-additive"}:
         return "scpert-linear"
     if method in {"scpert-mean", "scpert_mean", "mean-baseline", "mean_baseline"}:
@@ -104,7 +101,7 @@ def _resolve_method(raw: object) -> str:
     raise ValueError(
         f"Unsupported training method '{method}'. Use 'qwen', 'qwen2vl_2b', 'llava', "
         "'smolvlm', 'smolvlm-256m', 'smolvlm-500m', 'text-sft', 'tulu3-sft', 'opencode', "
-        "'swe_traj', 'scpert-linear', 'scpert-mean', 'scpert-mean-across', 'scpert-native', "
+        "'scpert-linear', 'scpert-mean', 'scpert-mean-across', 'scpert-native', "
         "'scbatch', 'sccelltype', 'proteinvar', or 'ncvar'."
     )
 
@@ -173,13 +170,6 @@ def run_finetune(config: dict[str, Any]) -> dict[str, Any]:
             # the script owns its full recipe (ChatML + assistant-only masking).
             model_name = config.get("model_name_or_path", DEFAULT_QWEN_CODER_MODEL)
             train_script = str(_PKG_DIR / "train_opencode_sft.py")
-            fixed_args = None
-        elif method == "swe_traj":
-            # SWE agent-trajectory SFT (Qwen2.5-Coder-7B-Instruct). Config-json-
-            # driven: the script owns its full recipe (ChatML + assistant-only
-            # masking over long multi-turn agent rollouts; long-seq LoRA).
-            model_name = config.get("model_name_or_path", DEFAULT_QWEN_CODER_7B_MODEL)
-            train_script = str(_PKG_DIR / "train_swe_traj_sft.py")
             fixed_args = None
         else:  # llava — full finetune (vision tower frozen)
             model_name = config.get("model_name_or_path", DEFAULT_LLAVA_MODEL)
@@ -280,8 +270,7 @@ def run_finetune(config: dict[str, Any]) -> dict[str, Any]:
         # time (session.py captures it, and the agent watches it), AND it is
         # persisted to train.log. Before 2026-09-07 only the command and the
         # returncode were written, so a failed finetune left a 657-byte log with
-        # no traceback -- three dead SWE runs on 2026-09-05 could not be diagnosed
-        # at all. stderr is merged into stdout so a single pipe cannot deadlock.
+        # no traceback. stderr is merged into stdout so a single pipe cannot deadlock.
         output_path.mkdir(parents=True, exist_ok=True)
         with open(log_path, "w") as f:
             f.write(f"=== COMMAND ===\n{' '.join(cmd)}\n\n=== OUTPUT ===\n")

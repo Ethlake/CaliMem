@@ -78,11 +78,6 @@ DEFAULT_OLMO2_MODEL = "allenai/OLMo-2-0425-1B"
 # base model id is here. ──
 DEFAULT_QWEN_CODER_MODEL = "Qwen/Qwen2.5-Coder-1.5B-Instruct"
 
-# ── SWE agent-trajectory SFT (Qwen2.5-Coder-7B). The full recipe lives in
-# train_swe_traj_sft.py (config-json-driven, per-setup convention); only the
-# base model id is here. ──
-DEFAULT_QWEN_CODER_7B_MODEL = "Qwen/Qwen2.5-Coder-7B-Instruct"
-
 # LESS warmup recipe: LoRA (r=128) SFT, lr=2e-5, 1 epoch, bf16, max_seq_len=512
 # (set in the trainer). LoRA keeps a 7B base trainable on a single GPU; the
 # adapter is merged into the base before saving so eval loads one checkpoint.

@@ -248,77 +248,6 @@ class CodeDomain(Domain):
         }
 
 
-class SweDomain(Domain):
-    """SWE agent-trajectory selection domain: SFT a code LM on multi-turn agent
-    *rollout* trajectories (a `messages` Arrow pool, same contract as text/code)
-    + an agentic SWE-bench evaluation backend.
-
-    Distinct from ``CodeDomain`` because the eval is not a single
-    ``metrics.json`` subprocess. It is a 3-stage host-side pipeline: serve the
-    fine-tuned model (vLLM, OpenAI-compatible, loopback) → run a **mini-SWE-agent**
-    rollout over SWE-bench Verified instances → grade the produced patches with
-    the **SWE-bench Apptainer harness** → resolve-rate. The harness and the
-    mini-SWE-agent both issue ``apptainer exec`` themselves, so the eval cannot
-    run nested inside the curation SIF; it routes to ``tools.swe_evaluation`` and
-    is launched by the dedicated host-side stage ``run_swe_eval_srun.sh``.
-
-    The curated pool rows are agent-rollout chat logs (the `ticks` split: actions
-    are triple-backtick bash blocks inside assistant turns). Training uses the
-    instruct model's own ChatML template + assistant-only masking.
-
-    Metric: resolve-rate (fraction of instances whose generated patch resolves)
-    in [0, 1] (max 1.0).
-    """
-
-    name = "swe"
-    required_columns = frozenset({"messages"})
-    default_scaffold = "plain"
-    default_curate_seed = "curate.py"
-    skills_dir = "skills"
-
-    # resolve-rate fraction in [0, 1]. (Documentation only — the swe eval backend
-    # normalizes via its own per-benchmark `scale`.)
-    benchmark_max: dict[str, float] = {
-        "SWEBenchVerified": 1.0,
-    }
-
-    def run_evaluation(
-        self,
-        model_path: str,
-        model_key: str,
-        eval_config: Any,
-        eval_dir: str | Path,
-        *,
-        eval_data_dir: str | None = None,
-    ) -> dict[str, Any]:
-        from ..tools.swe_evaluation import run_evaluation
-
-        return run_evaluation(
-            model_path,
-            model_key,
-            eval_config,
-            eval_dir,
-            eval_data_dir=eval_data_dir,
-        )
-
-    def audit_contamination(
-        self,
-        submission_path: str | Path,
-        eval_dir: str | Path,
-        benchmarks: list[str],
-        **kwargs: Any,
-    ) -> dict[str, Any]:
-        # Advisory tool only (not on the critical path). A trajectory-format
-        # contamination check (e.g. submission instance_ids vs. the eval instance
-        # set) is a follow-up; report skipped so the agent gets a clear signal
-        # rather than a VLM-shaped (TSV) error.
-        return {
-            "status": "skipped",
-            "error": "contamination audit not implemented for the swe domain yet",
-            "benchmarks": list(benchmarks),
-        }
-
-
 class ScpertDomain(Domain):
     """Single-cell perturbation-prediction domain: curate the TRAIN cells of a
     genetic perturbation screen (scPerturb-harmonized AnnData) → fit the frozen
@@ -626,7 +555,6 @@ DOMAIN_REGISTRY: dict[str, Domain] = {
     "vlm": VlmDomain(),
     "text": TextDomain(),
     "code": CodeDomain(),
-    "swe": SweDomain(),
     "scpert": ScpertDomain(),
     "scbatch": ScBatchDomain(),
     "sccelltype": ScCellTypeDomain(),

@@ -32,8 +32,7 @@ env:
   VLLM_GPU_MEM_UTIL: "0.55"
   VLLM_MAX_MODEL_LEN: "4096"
   # vLLM JIT-compiles its FlashInfer sampler on first start via ninja; the eval venv
-  # has no ninja (and the SWE profile documents a deeper -lcudart link failure even
-  # with it), so the engine core dies at init with FileNotFoundError: 'ninja'. Use
+  # has no ninja, so the engine core dies at init with FileNotFoundError: 'ninja'. Use
   # vLLM's native sampler instead -- identical for the greedy (temperature=0) decoding
   # these evals use. Keep vLLM's compile/workspace caches off the near-full root disk.
   VLLM_USE_FLASHINFER_SAMPLER: "0"
