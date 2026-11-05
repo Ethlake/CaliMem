@@ -64,7 +64,7 @@ ORIGINAL_ARGS=("$@")
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 SELF="$ROOT/slurmbatchlaunch.sh"
 SLURMLAUNCH="$ROOT/slurmlaunch.sh"
-BENCH_REPO="$ROOT/curation-bench"
+BENCH_REPO="$ROOT/calimem"
 
 NEW_SUITE=0
 SUITE_DIR=
@@ -292,7 +292,7 @@ fi
 resolve_config() {
     local out
     out=$(cd "$BENCH_REPO" && env BENCHMARK_DERIVED_STATE=1 \
-        uv run datacuration-bench config resolve "$@") || {
+        uv run calimem config resolve "$@") || {
         echo "Failed to resolve experiment config: config resolve $*" >&2
         exit 1
     }
@@ -355,7 +355,7 @@ cd "$BENCH_REPO"
 if [[ "$NEW_SUITE" == "1" ]]; then
     init_cmd=(
         env BENCHMARK_AGENT=codex BENCHMARK_DERIVED_STATE=1
-        uv run datacuration-bench init --experiment "$EXPERIMENT_REL"
+        uv run calimem init --experiment "$EXPERIMENT_REL"
     )
     if [[ "$DRY_RUN" == "1" ]]; then
         print_cmd "${init_cmd[@]}"

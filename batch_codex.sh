@@ -58,7 +58,7 @@ DOMAINS=${DOMAINS:-"ncvar sccelltype scbatch"}   # restrict to these, in this or
 log(){ echo "[$(date +%H:%M:%S)] $*" | tee -a "$MASTER"; }
 
 mapfile -t EXPS < <(
-  cd "$ROOT/curation-bench/experiments" || exit 1
+  cd "$ROOT/calimem/experiments" || exit 1
   for d in $DOMAINS; do
     ls | grep -E "^${d}-.*-50pct-(calimem|plain)\.yaml$" | sort | sed 's/\.yaml$//'
   done | { [ -n "$SKIP" ] && grep -vxF "$SKIP" || cat; }

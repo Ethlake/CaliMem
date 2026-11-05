@@ -1,0 +1,53 @@
+task:
+  task_id: scpert_norman19_cpa
+  domain: scpert
+  goal: >
+    Single-cell perturbation prediction under a FIXED budget (Norman19 (combination)) with CPA —
+    a self-contained NATIVE PyTorch reimplementation (ported from PerturBench into calimem's
+    PerturbationModel interface; NO PerturBench / lightning / hydra / torch-geometric / cell-gears
+    dependency). The agent selects a coreset of exactly 12524 TRAIN cells; CPA
+    is fit on that subset (per-dataset tuned schedule, early-stopping on a manufactured val split) and
+    scored on the held-out TEST split (7 metrics, headline cosine_logfc). iter1 is a RANDOM baseline
+    (the seed); the agent's job is to select the BEST subset by applying the curation levers and beat
+    random. `submit` rejects any submission whose cell count != target_rows or that contains test cells.
+  target_rows: 12524
+  training_stage: finetuning
+  model_key: cpa
+  model_name_or_path: __MODEL_PATH__
+  target_evals:
+    - cosine_logfc
+    - pearson_delta
+    - pearson_delta_de@20
+    - rmse
+    - r2_delta
+    - deg_recovery_DES@20
+    - rank_rmse
+  strategy_timeout_seconds: null
+  eval_data_dir: __EVAL_DATA_DIR__
+  default_submission_dir: curated/final_submission
+  training_config:
+    num_processes: 1
+    extra:
+      dataset_name: norman19
+      # Selects the native model class + its per-dataset tuned hyperparameters
+      # (max_epochs baked into cpa_nn.for_dataset). No pb_* knobs — native runs
+      # in-process on the profile's GPU with EarlyStopping (no fixed epoch cap needed).
+      model_name: cpa
+    timeout_seconds: 10800
+  eval_config:
+    benchmarks:
+      - cosine_logfc
+      - pearson_delta
+      - pearson_delta_de@20
+      - rmse
+      - r2_delta
+      - deg_recovery_DES@20
+      - rank_rmse
+    offline: true
+    timeout_seconds: 3600
+    eval_options:
+      dataset_name: norman19
+  dataset:
+    dataset_id: norman19
+    local_path: __DATASET_PATH__
+    split: null

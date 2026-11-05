@@ -1,0 +1,35 @@
+# ncvar — variant-effect curation. CPU-only, frozen recipe.
+#
+# NOTE on env: the stage wrapper (scripts/slurm/run_bench_stage_srun.sh) falls back to
+# CUDA_VISIBLE_DEVICES=4 and BENCHMARK_SCPERT_VENV=.../venvs/perturbench when the profile
+# env fails to propagate, so both are set explicitly here. BENCHMARK_SCPERT_VENV is the only
+# bio-venv slot the stage script forwards, so this domain reuses it.
+
+dataset_path_map:
+  clinvar_splice: ${DATA_AGENT_ROOT}/artifacts/calimem/local_data/ncvar_train_only_clinvar_splice
+  mpra_hepg2: ${DATA_AGENT_ROOT}/artifacts/calimem/local_data/ncvar_train_only_mpra_hepg2
+  eqtl_grasp: ${DATA_AGENT_ROOT}/artifacts/calimem/local_data/ncvar_train_only_eqtl_grasp
+
+# Sentinel — these models train from scratch, so model_name_or_path is ignored.
+model_path_map:
+  dnabert_logistic: ${DATA_AGENT_ROOT}/artifacts/calimem/local_data/ncvar
+  kmer_logistic: ${DATA_AGENT_ROOT}/artifacts/calimem/local_data/ncvar
+
+# The canonical parquet WITH the hidden val/test splits (eval stage only).
+eval_data_dir: ${DATA_AGENT_ROOT}/artifacts/calimem/local_data/ncvar
+
+env:
+  # MUST be a venv whose base interpreter exists INSIDE the container. `venvs/variant` was
+  # built on a host conda python (a host conda install), which is outside the
+  # scratch-root bind, so under --contain its bin/python is a dangling
+  # symlink; the stage script then silently falls back to venvs/perturbench, which has no
+  # pyarrow, and finetune/eval crash on read_parquet. curation-train is built on
+  # /usr/bin/python3.12 (present in the image) and already carries pyarrow + torch +
+  # sklearn + transformers, and both vendored packages import under it.
+  BENCHMARK_SCPERT_VENV: ${DATA_AGENT_ROOT}/artifacts/cache/calimem/venvs/curation-train
+  CUDA_VISIBLE_DEVICES: ""
+  MPLCONFIGDIR: /tmp/mpl
+  # The vendored package tree is bind-mounted read-only, so the in-package default
+  # (<pkg>/data/.embedding_cache) is unwritable; point the ESM-2 / DNABERT caches at a
+  # writable, pre-warmed location instead (see the vendored _features.py patch).
+  CURATION_EMBEDDING_CACHE: ${DATA_AGENT_ROOT}/artifacts/calimem/local_data/embedding_cache

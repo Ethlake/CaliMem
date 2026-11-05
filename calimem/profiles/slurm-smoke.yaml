@@ -1,0 +1,19 @@
+# Active SMOKE profile (`slurm-smoke`) for the 8-benchmark
+# local-judge variant. Same model (LLaVA-1.5-7B init) and judge (Qwen3.5-27B) as
+# `slurm-full`, but a tiny LMUData (8 benchmarks x 2 rows) and the smoke curation
+# dataset, so the eval0 baseline + read-only-suite launch path can be validated
+# end-to-end quickly. Tracked in Git despite holding machine-local cluster paths.
+
+dataset_path_map:
+  llava665k: ${DATA_AGENT_ROOT}/artifacts/calimem/local_data/llava665k_fresh_smoke_arrow
+
+model_path_map:
+  llava-1.5-7b-hf: ${DATA_AGENT_ROOT}/artifacts/calimem/local_data/models/llava-1.5-7b-init
+
+eval_data_dir: ${DATA_AGENT_ROOT}/artifacts/calimem/local_data/LMUData-phase2-smoke
+
+env:
+  CUDA_VISIBLE_DEVICES: "0"
+  BENCHMARK_TRAIN_GPUS: "0"
+  BENCHMARK_EVAL_GPUS: "0"
+  LOCAL_LLM: "Qwen3.5-27B"

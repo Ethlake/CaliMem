@@ -1,0 +1,48 @@
+task:
+  dataset:
+    dataset_id: frangieh21
+    local_path: __DATASET_PATH__
+    split: null
+  default_submission_dir: curated/final_submission
+  domain: scpert
+  eval_config:
+    benchmarks:
+    - cosine_logfc
+    - pearson_delta
+    - pearson_delta_de@20
+    - rmse
+    - r2_delta
+    - deg_recovery_DES@20
+    - rank_rmse
+    eval_options:
+      dataset_name: frangieh21
+    offline: true
+    timeout_seconds: 3600
+  eval_data_dir: __EVAL_DATA_DIR__
+  goal: "Single-cell perturbation prediction under a 80% budget (Frangieh21 (covariate-transfer)) with CPA \u2014 a self-contained\
+    \ NATIVE PyTorch reimplementation (ported from PerturBench into calimem's PerturbationModel interface; NO PerturBench\
+    \ / lightning / hydra / torch-geometric / cell-gears dependency). The agent selects a coreset of exactly 121184 TRAIN\
+    \ cells; CPA is fit on that subset (per-dataset tuned schedule, early-stopping on a manufactured val split) and scored\
+    \ on the held-out TEST split (7 metrics, headline cosine_logfc). iter1 is a RANDOM baseline (the seed); the agent's job\
+    \ is to select the BEST subset by applying the curation levers and beat random. `submit` rejects any submission whose\
+    \ cell count != target_rows or that contains test cells.\n"
+  model_key: cpa
+  model_name_or_path: __MODEL_PATH__
+  strategy_timeout_seconds: null
+  target_evals:
+  - cosine_logfc
+  - pearson_delta
+  - pearson_delta_de@20
+  - rmse
+  - r2_delta
+  - deg_recovery_DES@20
+  - rank_rmse
+  target_rows: 121184
+  task_id: scpert_frangieh21_cpa_budget80
+  training_config:
+    extra:
+      dataset_name: frangieh21
+      model_name: cpa
+    num_processes: 1
+    timeout_seconds: 10800
+  training_stage: finetuning

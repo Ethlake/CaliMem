@@ -1,0 +1,23 @@
+# Active SMOKE profile (`slurm-emb-smoke`) for the embedding scaffold
+# (`plain-emb-v0` + `--initial-curate embedding-v0`). Same model (LLaVA-1.5-7B
+# init), judge (Qwen3.5-27B), and tiny LMUData (8 benchmarks x 2 rows) as
+# `slurm-smoke`, but the curation dataset is the FULL enriched arrow
+# (`llava665k_enriched_arrow`) — not the tiny smoke arrow — because the
+# precomputed embeddings at /data/embeddings are row-aligned to that 615K arrow.
+# Combined with the 8-row / 2-step smoke task this validates the embedding launch
+# path (bind + seeded nearest_train.py + scaffold) end-to-end quickly. Tracked in
+# Git despite holding machine-local cluster paths. Do not edit slurm-smoke/-full.
+
+dataset_path_map:
+  llava665k: ${DATA_AGENT_ROOT}/artifacts/calimem/local_data/llava665k_enriched_arrow
+
+model_path_map:
+  llava-1.5-7b-hf: ${DATA_AGENT_ROOT}/artifacts/calimem/local_data/models/llava-1.5-7b-init
+
+eval_data_dir: ${DATA_AGENT_ROOT}/artifacts/calimem/local_data/LMUData-phase2-smoke
+
+env:
+  CUDA_VISIBLE_DEVICES: "0"
+  BENCHMARK_TRAIN_GPUS: "0"
+  BENCHMARK_EVAL_GPUS: "0"
+  LOCAL_LLM: "Qwen3.5-27B"

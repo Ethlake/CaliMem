@@ -36,13 +36,13 @@ Options:
 
 Examples:
   ./slurmlaunch.sh --job-id 9556533 --new-suite --experiment llava665k-full
-  ./slurmlaunch.sh 9556533 --suite-dir artifacts/curation-bench/runs/<run>/shared
-  BENCHMARK_SUITE_DIR=artifacts/curation-bench/runs/<run>/shared ./slurmlaunch.sh 9556533
+  ./slurmlaunch.sh 9556533 --suite-dir artifacts/calimem/runs/<run>/shared
+  BENCHMARK_SUITE_DIR=artifacts/calimem/runs/<run>/shared ./slurmlaunch.sh 9556533
 EOF
 }
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-BENCH_REPO="$ROOT/curation-bench"
+BENCH_REPO="$ROOT/calimem"
 AGENT=${AGENT:-claude}
 
 JOB_ID=${SLURM_JOB_ID:-}
@@ -50,7 +50,7 @@ SUITE_DIR_ARG=0
 SUITE_DIR=
 EXPERIMENT=
 # Resolved from the experiment file (or the run's EXPERIMENT.yaml snapshot on
-# resume) via `datacuration-bench config resolve`, never passed as flags.
+# resume) via `calimem config resolve`, never passed as flags.
 SCAFFOLD=
 INITIAL_CURATE=
 DOMAIN=
@@ -181,7 +181,7 @@ fi
 resolve_config() {
     local out
     out=$(cd "$BENCH_REPO" && env BENCHMARK_DERIVED_STATE=1 \
-        uv run datacuration-bench config resolve "$@") || {
+        uv run calimem config resolve "$@") || {
         echo "Failed to resolve experiment config: config resolve $*" >&2
         exit 1
     }
@@ -207,7 +207,7 @@ protocol_subdir() {
 }
 
 if [[ "$NEW_SUITE" == "1" ]]; then
-    # Resolve the experiment to a curation-bench-relative path (also the value
+    # Resolve the experiment to a calimem-relative path (also the value
     # the agent launcher stats and prints as BENCHMARK_PROMPT).
     if [[ -f "$BENCH_REPO/experiments/$EXPERIMENT.yaml" ]]; then
         EXPERIMENT_REL="experiments/$EXPERIMENT.yaml"
@@ -251,7 +251,7 @@ elif [[ -f "$BENCH_REPO/profiles/$PROFILE.yaml" ]]; then
     PROFILE_ARG=$PROFILE
     PROFILE_FILE="$BENCH_REPO/profiles/$PROFILE.yaml"
 else
-    echo "Missing profile '$PROFILE' under curation-bench/profiles/ or as a file path." >&2
+    echo "Missing profile '$PROFILE' under calimem/profiles/ or as a file path." >&2
     exit 1
 fi
 
@@ -314,7 +314,7 @@ if [[ "$NEW_SUITE" == "1" ]]; then
     # + PROFILE.yaml into the run root for reproducibility/resume.
     init_cmd=(
         env BENCHMARK_AGENT="$AGENT" BENCHMARK_DERIVED_STATE=1
-        uv run datacuration-bench init --experiment "$EXPERIMENT_REL"
+        uv run calimem init --experiment "$EXPERIMENT_REL"
     )
     if [[ "$DRY_RUN" == "1" ]]; then
         print_cmd "${init_cmd[@]}"
@@ -350,8 +350,8 @@ CODE_ROOT=$(slurm_code_root "$SUITE_DIR")
 slurm_code_snapshot_ensure "$BENCH_REPO" "$CODE_ROOT"
 echo "Code snapshot: $CODE_ROOT (id ${CODE_SNAPSHOT_ID:-dry-run})"
 
-run_cmd uv run datacuration-bench plan --suite-dir "$SUITE_DIR"
-run_cmd uv run datacuration-bench task --suite-dir "$SUITE_DIR"
+run_cmd uv run calimem plan --suite-dir "$SUITE_DIR"
+run_cmd uv run calimem task --suite-dir "$SUITE_DIR"
 
 cd "$ROOT"
 # Host SLURM_JOB_ID stays UNSET (do not export it): the agent launcher's resume
@@ -362,7 +362,7 @@ cd "$ROOT"
 RUN_ROOT=$(dirname "$SUITE_DIR")
 DISPATCH_DIR="$RUN_ROOT/_local_dispatch"
 mkdir -p "$DISPATCH_DIR/requests" "$DISPATCH_DIR/results"
-export RESUME_HOST_CLI="${RESUME_HOST_CLI:-$BENCH_REPO/.venv/bin/datacuration-bench}"
+export RESUME_HOST_CLI="${RESUME_HOST_CLI:-$BENCH_REPO/.venv/bin/calimem}"
 if [[ "$DRY_RUN" != "1" ]]; then
     "$BENCH_REPO/scripts/local/stage_daemon.sh" "$DISPATCH_DIR" &
     STAGE_DAEMON_PID=$!
@@ -371,7 +371,7 @@ if [[ "$DRY_RUN" != "1" ]]; then
 fi
 # The agent launcher takes its config from the explicit PROFILE/PROFILE_FILE +
 # scaffold arg + BENCH_INITIAL_CURATE below; BENCHMARK_PROMPT just points it at
-# the experiment file (curation-bench-relative) for its existence check/banner.
+# the experiment file (calimem-relative) for its existence check/banner.
 # New suite: the resolved path. Resume: the path init recorded in suite_state.
 if [[ "$NEW_SUITE" == "1" ]]; then
     export BENCHMARK_PROMPT="$EXPERIMENT_REL"

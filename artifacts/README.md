@@ -5,11 +5,11 @@ large contents are intentionally **ignored by Git**.
 
 Top-level layout:
 
-- `curation-bench/`: benchmark suite runs (`runs/`), repo-local datasets and
+- `calimem/`: benchmark suite runs (`runs/`), repo-local datasets and
   smoke snapshots (`local_data/`), and machine-local run outputs (curated
   submissions, checkpoints, eval outputs, per-suite agent/Slurm logs).
-- `cache/curation-bench/`: the Apptainer image (SIF), the scratch vendor
-  virtualenvs, the host project venv linked from `curation-bench/.venv`,
+- `cache/calimem/`: the Apptainer image (SIF), the scratch vendor
+  virtualenvs, the host project venv linked from `calimem/.venv`,
   `LMUData`, and the UV cache used by the Slurm launch scripts.
 - `cache/apptainer/cache/` and `cache/apptainer/tmp/`: Apptainer cache and
   temporary build/runtime roots.
@@ -25,18 +25,18 @@ Point the CLI at a run by passing `--suite-dir`, or by setting
 (`runs/<suite_id>/shared`); the launcher derives the run root from its dirname.
 
 ```bash
-cd ${DATA_AGENT_ROOT}/curation-bench
-export BENCHMARK_SUITE_DIR=${DATA_AGENT_ROOT}/artifacts/curation-bench/runs/<suite_id>/shared
-uv run datacuration-bench plan --suite-dir "$BENCHMARK_SUITE_DIR"
+cd ${DATA_AGENT_ROOT}/calimem
+export BENCHMARK_SUITE_DIR=${DATA_AGENT_ROOT}/artifacts/calimem/runs/<suite_id>/shared
+uv run calimem plan --suite-dir "$BENCHMARK_SUITE_DIR"
 squeue -u "$USER"
 sacct -j <job_id> --format=JobID,JobName,State,Elapsed,MaxRSS,ExitCode
 RUN_ROOT=$(dirname "$BENCHMARK_SUITE_DIR")
 find "$RUN_ROOT/_agent" "$RUN_ROOT/_launch/_slurm" -maxdepth 2 -type f 2>/dev/null
 ```
 
-## `curation-bench/runs/` suite layout
+## `calimem/runs/` suite layout
 
-Each direct child of `curation-bench/runs/` is one benchmark suite, usually named
+Each direct child of `calimem/runs/` is one benchmark suite, usually named
 `<timestamp>_<agent>` (e.g. `20260613T004250_602500_codex`). One suite covers
 exactly one task and owns its benchmark state, agent launch state, stage logs,
 and per-target outputs.
@@ -74,7 +74,7 @@ writable at their identity paths.
 - `_code/`: a frozen per-run snapshot of the run-affecting code (`src`,
   `vendor/*`, `scripts`, `profiles`, `skills`, `protocols`, `curation`) captured
   at `init`. The agent/compute containers bind it at the original identity paths,
-  so live edits to `curation-bench/` cannot affect a running run. `SNAPSHOT.txt`
+  so live edits to `calimem/` cannot affect a running run. `SNAPSHOT.txt`
   records the git commit, dirty status, and Apptainer version.
 - `PROTOCOL.md`: the run-level staged scaffold — the launcher copies the selected
   `plain`/`instruction`/`skill` protocol here and binds it into the agent as
@@ -141,9 +141,9 @@ Each `iter_NNN/` holds:
 Render either to Markdown with the bundled utility:
 
 ```bash
-curation-bench/scripts/render_codex_trajectory.py \
-  artifacts/curation-bench/runs/<suite_id>/_agent/logs/codex-apptainer-*.jsonl \
-  -o artifacts/curation-bench/runs/<suite_id>/_agent/logs/codex-trajectory.md
+calimem/scripts/render_codex_trajectory.py \
+  artifacts/calimem/runs/<suite_id>/_agent/logs/codex-apptainer-*.jsonl \
+  -o artifacts/calimem/runs/<suite_id>/_agent/logs/codex-trajectory.md
 ```
 
 By default the renderer autodetects the format, redacts obvious secret values,
