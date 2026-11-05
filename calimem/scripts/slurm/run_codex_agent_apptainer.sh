@@ -44,7 +44,7 @@ SIF=${SIF:-$DATA_ROOT/sif/calimem-codex-agent.sif}   # compute SIF + Codex CLI (
 ROOT_VENV=${ROOT_VENV:-$DATA_ROOT/venvs/calimem}
 TRAIN_VENV=${TRAIN_VENV:-$DATA_ROOT/venvs/curation-train}
 EVAL_VENV=${EVAL_VENV:-$DATA_ROOT/venvs/VLMEvalKit}
-MODEL=${CODEX_MODEL:-gpt-5.4}
+MODEL=${CODEX_MODEL:-gpt-5.3-codex}
 EFFORT=${CODEX_REASONING_EFFORT:-high}
 # Codex auth: the bench-only API-key login (`CODEX_HOME=~/.codex-cb codex login
 # --with-api-key`) bound read-only into the agent home; OPENAI_API_KEY (env) also works.

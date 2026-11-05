@@ -1,7 +1,7 @@
 # LESS full run — PLAIN arm (GPU 6). Pair of the plain-vs-calimem comparison.
-# Curate ~5% (13,500 rows) of the LESS 4-source mixture, LoRA-SFT Llama-2-7B, eval
-# MMLU + BBH (both vLLM). 16 iterations + preinit baseline (17 evaluated points):
-#   iter_000 preinit (base Llama-2-7B), iter_001 seeded random, iter_002..016 agent.
+# Curate ~3.7% (10,000 rows) of the LESS 4-source mixture, full-parameter SFT of Llama-2-7B, eval
+# MMLU + BBH (both vLLM). 10 iterations + preinit baseline (11 evaluated points):
+#   iter_000 preinit (base Llama-2-7B), iter_001 seeded random, iter_002..010 agent.
 # Same task/budget/seed as the calimem arm (less-full-calimem); the arms
 # differ ONLY in scaffold and GPU, so a delta is attributable to the scaffold.
 # 2026-09-06: relaunched after the training fix (lora_alpha 1 -> 512, max_seq_len

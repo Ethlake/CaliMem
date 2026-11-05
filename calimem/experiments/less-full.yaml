@@ -1,7 +1,7 @@
 # Full text-domain (LESS-style) run, 10 iterations with a pre-init baseline.
 #   iter_000 (preinit_eval): base Llama-2-7B, no finetune, on MMLU + BBH.
 #   iter_001: the random-selection baseline (seeded curate.py run unchanged).
-#   iter_002..010: the agent curates ~5% (13.5K) of the full LESS mixture with
+#   iter_002..010: the agent curates ~3.7% (10,000 rows) of the full LESS mixture with
 #     its own evolving strategy, LoRA-SFTs Llama-2-7B (one epoch), and evaluates.
 # So eval0 = untrained reference, iter1 = random-data reference, iter2+ = the
 # agent's curation policy measured against both. Multi-hour run (~10 x ~25 min +

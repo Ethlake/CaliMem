@@ -1,7 +1,7 @@
 # LESS full run — CALIMEM arm (GPU 7). Pair of the plain-vs-calimem comparison.
-# IDENTICAL to less-full-plain (same task lessmix_llama2_2bench, same 13,500-row budget,
-# same 16 iterations, same preinit, same seeded-random iter_001) except `scaffold` and GPU.
-#   iter_000 preinit, iter_001 seeded random, iter_002..016 the agent's calibration file strategy.
+# IDENTICAL to less-full-plain (same task lessmix_llama2_2bench, same 10,000-row budget,
+# same 10 iterations, same preinit, same seeded-random iter_001) except `scaffold` and GPU.
+#   iter_000 preinit, iter_001 seeded random, iter_002..010 the agent's calibration file strategy.
 # Scaffold name carries the domain suffix: the text domain has two calimem protocols
 # (calimem-less, calimem-tulu3), so it is not plain `calimem`.
 # 2026-09-06: relaunched after the training fix (lora_alpha 1 -> 512, max_seq_len

@@ -1,7 +1,7 @@
-# Full Tülu-3 SFT run, 16 iterations with a pre-init baseline.
+# Full Tülu-3 SFT run, 10 iterations with a pre-init baseline.
 #   iter_000 (preinit_eval): base OLMo-2-1B, no finetune, on the offline dev suite.
 #   iter_001: the random-selection baseline (seeded flat curate.py run unchanged).
-#   iter_002..015: the agent curates 10K of the full Tülu-3 mixture with its own
+#   iter_002..010: the agent curates 10K of the full Tülu-3 mixture with its own
 #     evolving strategy, SFTs OLMo-2-1B, and evaluates.
 # eval0 = untrained reference, iter1 = random-data reference, iter2+ = the agent's
 # curation policy measured against both. For the published-recipe baseline run,

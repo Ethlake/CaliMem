@@ -1,11 +1,11 @@
 # Tülu-3 SFT run with the calimem scaffold — the calimem arm of the
 # plain-vs-calimem comparison. IDENTICAL to tulu3-full-random (same task,
-# same 10,000-row budget = 1.06% of the 939,343-row mixture, same 16 iterations,
+# same 10,000-row budget = 1.06% of the 939,343-row mixture, same 10 iterations,
 # same preinit baseline, same random seed) except for `scaffold`. Both arms must
 # share the seed, or a difference cannot be attributed to the scaffold.
 #   iter_000 (preinit_eval): base OLMo-2-1B, no finetune.
 #   iter_001: the random-selection baseline (seeded flat curate.py, unchanged).
-#   iter_002..015: the agent's own strategy under the calibration file protocol.
+#   iter_002..010: the agent's own strategy under the calibration file protocol.
 # NOTE the scaffold name: the text domain carries TWO calimem protocols
 # (calimem-tulu3 and calimem-less), so it is not plain `calimem`.
 # Multi-hour run — launch with --time 23:59:59.

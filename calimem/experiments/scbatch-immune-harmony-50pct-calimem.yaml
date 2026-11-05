@@ -1,5 +1,5 @@
 # harmony x immune (scbatch) — FIXED 50% budget, val-scored, 15 iterations. calimem scaffold.
-# Part of the 48-run full-grid plain-vs-calimem comparison (3ds x 4models x 2scaffold / domain).
+# Part of the 30-pair full-grid plain-vs-calimem comparison (3 datasets x 5 models x 2 scaffolds / domain).
 profile: scbatch
 
 tasks:

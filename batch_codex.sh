@@ -49,7 +49,7 @@ if [ -n "${THREADS:-}" ]; then
   done
   echo "thread limit: $THREADS" >&2
 fi
-MODEL=${MODEL:-gpt-5.4}
+MODEL=${MODEL:-gpt-5.3-codex}
 GROUP_N=${GROUP_N:-6}
 FIRST_N=${FIRST_N:-$GROUP_N}     # smaller first group if something is already running
 SKIP=${SKIP:-}                   # newline-separated experiment names to leave out
